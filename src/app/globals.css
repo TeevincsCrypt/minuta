@@ -1,26 +1,193 @@
 @import "tailwindcss";
+@import "@xyflow/react/dist/style.css";
+
+/*
+ * MINUTA design tokens.
+ * Neutral "paper and ink" surfaces with a single accent: a highlighter yellow used to mark what was
+ * promised. Status colors (good / warning / critical) are reserved and always paired with a label.
+ */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  color-scheme: light;
+  --bg: #f7f7f4;
+  --surface: #ffffff;
+  --surface-2: #f2f2ee;
+  --surface-3: #e9e9e4;
+  --border: #e4e4de;
+  --border-strong: #d3d3cc;
+  --ink: #111113;
+  --ink-2: #4a4a50;
+  --ink-3: #7a7a80;
+  --ink-4: #a5a5aa;
+  --accent: #ffd60a;
+  --accent-ink: #1a1600;
+  --accent-soft: #fff6c2;
+  --accent-line: #e7bf00;
+  --good: #18794e;
+  --good-soft: #e6f4ec;
+  --warn: #b45309;
+  --warn-soft: #fdf0de;
+  --bad: #c62828;
+  --bad-soft: #fdecea;
+  --info: #2f5bd3;
+  --info-soft: #e9effc;
+  --series-1: #257de0;
+  --series-2: #00b894;
+  --series-3: #f47230;
+  --grid: #ececE7;
+  --shadow: 0 1px 2px rgb(17 17 19 / 0.04), 0 1px 1px rgb(17 17 19 / 0.03);
+  --shadow-lg: 0 12px 32px -12px rgb(17 17 19 / 0.18), 0 2px 6px rgb(17 17 19 / 0.06);
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0b0b0d;
+  --surface: #131316;
+  --surface-2: #1a1a1e;
+  --surface-3: #232328;
+  --border: #25252b;
+  --border-strong: #34343b;
+  --ink: #f2f2f0;
+  --ink-2: #b9b9bf;
+  --ink-3: #85858c;
+  --ink-4: #5c5c63;
+  --accent: #ffd60a;
+  --accent-ink: #1a1600;
+  --accent-soft: #3a3307;
+  --accent-line: #ffd60a;
+  --good: #4cc38a;
+  --good-soft: #10261b;
+  --warn: #f5a524;
+  --warn-soft: #2d1f08;
+  --bad: #ff6b6b;
+  --bad-soft: #2e1213;
+  --info: #7aa2ff;
+  --info-soft: #141d33;
+  --series-1: #338ced;
+  --series-2: #00a888;
+  --series-3: #e76624;
+  --grid: #222227;
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.4);
+  --shadow-lg: 0 16px 40px -12px rgb(0 0 0 / 0.6), 0 2px 6px rgb(0 0 0 / 0.4);
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
+  --color-line: var(--border);
+  --color-line-strong: var(--border-strong);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-ink-4: var(--ink-4);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-line: var(--accent-line);
+  --color-good: var(--good);
+  --color-good-soft: var(--good-soft);
+  --color-warn: var(--warn);
+  --color-warn-soft: var(--warn-soft);
+  --color-bad: var(--bad);
+  --color-bad-soft: var(--bad-soft);
+  --color-info: var(--info);
+  --color-info-soft: var(--info-soft);
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --font-serif: var(--font-instrument-serif), ui-serif, Georgia, serif;
+  --shadow-card: var(--shadow);
+  --shadow-pop: var(--shadow-lg);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  background: var(--bg);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-feature-settings: "ss01", "cv11";
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+/* Highlighter mark used for promises/commitments. */
+.mark {
+  background: linear-gradient(100deg, transparent 0.15em, var(--accent-soft) 0.2em, var(--accent-soft) calc(100% - 0.2em), transparent calc(100% - 0.15em));
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  padding: 0 0.15em;
+  border-radius: 2px;
+}
+.mark-strong {
+  background: linear-gradient(100deg, transparent 0.1em, var(--accent) 0.15em, var(--accent) calc(100% - 0.15em), transparent calc(100% - 0.1em));
+  color: var(--accent-ink);
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  padding: 0 0.12em;
+}
+
+.scrollbar-thin {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+}
+
+@keyframes fade-in {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: none; }
+}
+.animate-fade-in {
+  animation: fade-in 220ms ease-out both;
+}
+@keyframes shimmer {
+  0% { background-position: -200px 0; }
+  100% { background-position: calc(200px + 100%) 0; }
+}
+.skeleton {
+  background: linear-gradient(90deg, var(--surface-2) 0, var(--surface-3) 40%, var(--surface-2) 80%);
+  background-size: 200px 100%;
+  animation: shimmer 1.4s infinite linear;
+  border-radius: 6px;
+}
+
+/* React Flow theming */
+.react-flow {
+  --xy-background-color: transparent;
+  --xy-edge-stroke: var(--border-strong);
+  --xy-edge-label-background-color: var(--surface);
+  --xy-edge-label-color: var(--ink-3);
+  --xy-controls-button-background-color: var(--surface);
+  --xy-controls-button-background-color-hover: var(--surface-2);
+  --xy-controls-button-color: var(--ink-2);
+  --xy-controls-button-border-color: var(--border);
+  --xy-minimap-background-color: var(--surface);
+  --xy-attribution-background-color: transparent;
+}
+.react-flow__edge-textbg {
+  fill: var(--surface);
+}
+.react-flow__edge-text {
+  font-size: 10px;
+  fill: var(--ink-3);
+}
+.react-flow__controls {
+  box-shadow: var(--shadow);
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }

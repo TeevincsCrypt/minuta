@@ -1,0 +1,24 @@
+# MINUTA on Netlify
+# - Next.js is built and served by the Netlify Next.js runtime (API routes become Netlify Functions).
+# - Netlify Database: migrations in netlify/database/migrations/ are applied automatically on deploy;
+#   the connection string is injected at runtime as NETLIFY_DB_URL.
+# - Netlify AI Gateway: ANTHROPIC_* / OPENAI_* credentials are injected at runtime. No API keys are stored here.
+
+[build]
+  command = "npm run build"
+  publish = ".next"
+
+[build.environment]
+  NODE_VERSION = "22"
+  NEXT_TELEMETRY_DISABLED = "1"
+
+[[plugins]]
+  package = "@netlify/plugin-nextjs"
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Frame-Options = "DENY"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=()"
