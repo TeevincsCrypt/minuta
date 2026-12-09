@@ -94,7 +94,7 @@ Organizer notes: ${input.notes?.trim() || "none"}
 ${lines.join("\n") || "(no historical records yet)"}
 </records>`;
 
-  const { data, model } = await generateStructured({ schema: MeetingBriefingSchema, system: SYSTEM, prompt, maxTokens: 6000, effort: "medium" });
+  const { data, model } = await generateStructured({ schema: MeetingBriefingSchema, system: SYSTEM, prompt, maxTokens: 6000, effort: "low" });
   const clean = (items: { text: string; ref: string | null }[]) => items.map((i) => ({ ...i, ref: i.ref && sources[i.ref] ? i.ref : null }));
   const body = {
     ...data,

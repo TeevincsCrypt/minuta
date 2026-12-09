@@ -22,7 +22,7 @@ export async function transcribeAudio(file: File): Promise<{ text: string; model
       "Audio transcription is not available in this deployment (no transcription model is reachable through the AI Gateway). Paste or upload a transcript instead.",
     );
   }
-  const client = new OpenAI({ maxRetries: 1, timeout: 120_000 });
+  const client = new OpenAI({ maxRetries: 0, timeout: 50_000 }) // must finish inside the 60 s function limit;
   const upload = await toFile(Buffer.from(await file.arrayBuffer()), file.name || "audio.webm", { type: file.type || "audio/webm" });
   let lastError: unknown;
   for (const model of MODELS) {

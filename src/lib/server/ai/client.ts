@@ -27,16 +27,22 @@ export function gatewayConfigured(): boolean {
 let client: Anthropic | null = null;
 function getClient(): Anthropic {
   if (!gatewayConfigured()) throw new AIUnavailableError();
-  client ??= new Anthropic({ maxRetries: 2, timeout: 120_000 });
+  // No automatic retries: every call must fit inside the 60-second Netlify Functions limit (see BUDGET_MS).
+  client ??= new Anthropic({ maxRetries: 0, timeout: BUDGET_MS });
   return client;
 }
 
+/** Total time an AI-backed request may spend talking to the gateway (functions stop at 60 s). */
+const BUDGET_MS = 52_000;
+const remaining = (deadline: number) => deadline - Date.now();
+
 // Preferred model first; the gateway's catalogue decides which are available. MINUTA_AI_MODEL overrides.
+// Sonnet leads because synchronous functions have a 60-second ceiling and it answers fastest at this quality.
 const MODEL_CANDIDATES = [
   process.env.MINUTA_AI_MODEL,
-  "claude-opus-5-5",
   "claude-sonnet-5-5",
   "claude-sonnet-4-6",
+  "claude-opus-5-5",
   "claude-sonnet-4-5",
   "claude-haiku-4-5",
 ].filter((m): m is string => Boolean(m));
@@ -67,16 +73,19 @@ type CallOptions = {
   maxTokens?: number;
   effort?: "low" | "medium" | "high";
   format?: ReturnType<typeof zodOutputFormat>;
+  deadline?: number;
 };
 
 async function callWithModelFallback(opts: CallOptions): Promise<{ message: Anthropic.Message; model: string }> {
   const ai = getClient();
+  const deadline = opts.deadline ?? Date.now() + BUDGET_MS;
   const candidates = workingModel ? [workingModel, ...MODEL_CANDIDATES.filter((m) => m !== workingModel)] : MODEL_CANDIDATES;
   let lastError: unknown;
   for (const model of candidates) {
     const outputConfig: Record<string, unknown> = {};
     if (opts.format) outputConfig.format = opts.format;
     if (opts.effort && supportsEffort(model)) outputConfig.effort = opts.effort;
+    if (remaining(deadline) < 4_000) break;
     try {
       const message = await ai.messages.create({
         model,
@@ -84,7 +93,7 @@ async function callWithModelFallback(opts: CallOptions): Promise<{ message: Anth
         system: opts.system,
         messages: opts.messages,
         ...(Object.keys(outputConfig).length ? { output_config: outputConfig } : {}),
-      } as Anthropic.MessageCreateParamsNonStreaming);
+      } as Anthropic.MessageCreateParamsNonStreaming, { timeout: remaining(deadline) });
       if (message.stop_reason === "refusal") {
         lastError = new AIOutputError("The model declined this request.");
         continue;
@@ -96,13 +105,16 @@ async function callWithModelFallback(opts: CallOptions): Promise<{ message: Anth
       if (isModelUnavailable(error)) continue;
       if (opts.format && isFormatUnsupported(error)) {
         // Gateway/model without native structured outputs: retry the same model with prompt-enforced JSON.
-        return callWithModelFallback({ ...opts, format: undefined, effort: undefined });
+        return callWithModelFallback({ ...opts, format: undefined, effort: undefined, deadline });
       }
       if (error instanceof Anthropic.AuthenticationError) {
         throw new AIUnavailableError("Netlify AI Gateway rejected the request (authentication). Check that AI features are enabled for this site.");
       }
       if (error instanceof Anthropic.RateLimitError) {
         throw new AIUnavailableError("The AI Gateway rate limit was reached. Please wait a moment and try again.");
+      }
+      if (error instanceof Anthropic.APIConnectionTimeoutError) {
+        throw new AIUnavailableError("The AI took too long to respond. Please try again; very long transcripts may need to be split.");
       }
       if (error instanceof Anthropic.APIConnectionError) {
         throw new AIUnavailableError("Could not reach Netlify AI Gateway. Please try again.");
@@ -111,6 +123,7 @@ async function callWithModelFallback(opts: CallOptions): Promise<{ message: Anth
     }
   }
   if (lastError instanceof AIOutputError) throw lastError;
+  if (remaining(deadline) < 4_000) throw new AIUnavailableError("The AI took too long to respond. Please try again.");
   throw new AIUnavailableError("No supported Claude model is currently available through the AI Gateway.");
 }
 
@@ -144,10 +157,12 @@ export async function generateStructured<T extends z.ZodType>(args: {
   const jsonSchema = JSON.stringify(z.toJSONSchema(args.schema));
   const system = `${args.system}\n\nRespond with a single JSON object that validates against this JSON Schema, and nothing else:\n${jsonSchema}`;
   const messages: Anthropic.MessageParam[] = [{ role: "user", content: args.prompt }];
+  const deadline = Date.now() + BUDGET_MS;
 
   const { message, model } = await callWithModelFallback({
     system,
     messages,
+    deadline,
     maxTokens: args.maxTokens,
     effort: args.effort,
     format: zodOutputFormat(args.schema),
@@ -156,6 +171,8 @@ export async function generateStructured<T extends z.ZodType>(args: {
   try {
     return { data: args.schema.parse(extractJson(raw)), model };
   } catch (firstError) {
+    // A repair turn only if there's realistically time left for one.
+    if (remaining(deadline) < 15_000) throw new AIOutputError("The AI returned an answer that did not match the expected structure. Please try again.");
     const reason = firstError instanceof z.ZodError ? z.prettifyError(firstError) : String(firstError);
     const repair = await callWithModelFallback({
       system,
@@ -165,6 +182,7 @@ export async function generateStructured<T extends z.ZodType>(args: {
         { role: "user", content: `That output did not validate:\n${reason}\nReturn the corrected JSON object only.` },
       ],
       maxTokens: args.maxTokens,
+      deadline,
     });
     try {
       return { data: args.schema.parse(extractJson(textOf(repair.message))), model: repair.model };

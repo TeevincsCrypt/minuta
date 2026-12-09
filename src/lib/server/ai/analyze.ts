@@ -136,8 +136,8 @@ ${args.transcript}
     schema: AnalysisSchema,
     system: SYSTEM,
     prompt,
-    maxTokens: 16000,
-    effort: "medium",
+    maxTokens: 12000,
+    effort: "low",
   });
 
   // Defensive post-validation: drop references the model was not given and out-of-range indexes.
