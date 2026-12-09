@@ -24,8 +24,11 @@ export const viewport: Viewport = {
   ],
 };
 
-// Set the theme before paint to avoid a flash (stored choice, else OS preference).
-const themeScript = `(function(){try{var t=localStorage.getItem('minuta-theme');if(!t){t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}document.documentElement.setAttribute('data-theme',t)}catch(e){}})()`;
+// Runs before hydration:
+// 1. Set the theme before paint to avoid a flash (stored choice, else OS preference).
+// 2. Remove HTML comments from <head>. Netlify's CDN injects a "hosted on Netlify" comment there, which
+//    React reports as a hydration mismatch (error #418) and answers by re-rendering the page client-side.
+const themeScript = `(function(){try{var t=localStorage.getItem('minuta-theme');if(!t){t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}document.documentElement.setAttribute('data-theme',t)}catch(e){}try{var h=document.head,n=h.firstChild;while(n){var x=n.nextSibling;if(n.nodeType===8)h.removeChild(n);n=x}}catch(e){}})()`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
