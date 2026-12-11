@@ -12,21 +12,22 @@ import type { EffectiveCommitmentStatus, TaskPriority, TaskStatus } from "@/lib/
 // ---------------------------------------------------------------------------------------------
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-md text-[13px] font-medium transition-[background,color,box-shadow,border-color] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-line focus-visible:ring-offset-1 focus-visible:ring-offset-bg disabled:pointer-events-none disabled:opacity-50 [&_svg]:size-3.5 [&_svg]:shrink-0",
+  "inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-full text-[13px] font-medium transition-[background,color,box-shadow,border-color] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-line focus-visible:ring-offset-1 focus-visible:ring-offset-bg disabled:pointer-events-none disabled:opacity-50 [&_svg]:size-3.5 [&_svg]:shrink-0",
   {
     variants: {
       variant: {
-        primary: "bg-ink text-bg hover:bg-ink/85 shadow-card",
-        accent: "bg-accent text-accent-ink hover:brightness-95 shadow-card",
+        primary: "bg-accent text-accent-ink hover:brightness-110 shadow-[0_6px_16px_-6px_rgb(92_4_152/0.55)]",
+        accent: "bg-accent-soft text-accent-text hover:bg-accent-soft/70 ring-1 ring-inset ring-accent-line/25",
         secondary: "bg-surface text-ink border border-line hover:border-line-strong hover:bg-surface-2 shadow-card",
         ghost: "text-ink-2 hover:bg-surface-2 hover:text-ink",
         danger: "bg-bad text-white hover:bg-bad/90",
-        link: "text-ink underline-offset-4 hover:underline px-0 h-auto",
+        link: "text-accent-text underline-offset-4 hover:underline px-0 h-auto",
+        dark: "bg-ink text-bg hover:bg-ink/85 shadow-card",
       },
       size: {
-        sm: "h-7 px-2.5",
-        md: "h-8 px-3",
-        lg: "h-10 px-4 text-sm",
+        sm: "h-7 px-3",
+        md: "h-8 px-3.5",
+        lg: "h-11 px-5 text-sm",
         icon: "h-8 w-8",
         "icon-sm": "h-7 w-7",
       },
@@ -64,7 +65,7 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(function 
 // ---------------------------------------------------------------------------------------------
 
 export function Card({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {
-  return <div className={cn("rounded-xl border border-line bg-surface shadow-card", className)} {...props} />;
+  return <div className={cn("rounded-2xl border border-line bg-surface shadow-card", className)} {...props} />;
 }
 
 export function CardHeader({ title, description, action, icon, className }: { title: React.ReactNode; description?: React.ReactNode; action?: React.ReactNode; icon?: React.ReactNode; className?: string }) {
@@ -86,8 +87,8 @@ export function PageHeader({ title, description, actions, eyebrow }: { title: Re
   return (
     <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
       <div className="min-w-0">
-        {eyebrow && <div className="mb-1.5 text-xs font-medium text-ink-3">{eyebrow}</div>}
-        <h1 className="text-[22px] font-semibold tracking-tight text-ink">{title}</h1>
+        {eyebrow && <div className="mb-1.5 text-xs font-semibold text-accent-text">{eyebrow}</div>}
+        <h1 className="font-display text-[26px] font-extrabold tracking-[-0.02em] text-ink">{title}</h1>
         {description && <p className="mt-1 max-w-2xl text-sm text-ink-3">{description}</p>}
       </div>
       {actions && <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div>}
@@ -102,7 +103,7 @@ export function Badge({ className, tone = "neutral", children, ...props }: React
     warn: "bg-warn-soft text-warn",
     bad: "bg-bad-soft text-bad",
     info: "bg-info-soft text-info",
-    accent: "bg-accent-soft text-ink",
+    accent: "bg-accent-soft text-accent-text",
     outline: "border border-line text-ink-2",
   };
   return (
@@ -232,7 +233,7 @@ export const Input = React.forwardRef<HTMLInputElement, React.InputHTMLAttribute
     <input
       ref={ref}
       className={cn(
-        "h-8 w-full rounded-md border border-line bg-surface px-2.5 text-[13px] text-ink placeholder:text-ink-4 shadow-card transition-colors focus:border-line-strong focus:outline-none focus:ring-2 focus:ring-accent/50",
+        "h-9 w-full rounded-xl border border-line bg-surface px-2.5 text-[13px] text-ink placeholder:text-ink-4 shadow-card transition-colors focus:border-line-strong focus:outline-none focus:ring-2 focus:ring-accent-line/30",
         className,
       )}
       {...props}
@@ -245,7 +246,7 @@ export const Textarea = React.forwardRef<HTMLTextAreaElement, React.TextareaHTML
     <textarea
       ref={ref}
       className={cn(
-        "w-full rounded-md border border-line bg-surface px-2.5 py-2 text-[13px] leading-relaxed text-ink placeholder:text-ink-4 shadow-card focus:border-line-strong focus:outline-none focus:ring-2 focus:ring-accent/50",
+        "w-full rounded-xl border border-line bg-surface px-3 py-2 text-[13px] leading-relaxed text-ink placeholder:text-ink-4 shadow-card focus:border-line-strong focus:outline-none focus:ring-2 focus:ring-accent-line/30",
         className,
       )}
       {...props}
@@ -257,7 +258,7 @@ export function Select({ className, children, ...props }: React.SelectHTMLAttrib
   return (
     <select
       className={cn(
-        "h-8 rounded-md border border-line bg-surface pl-2 pr-7 text-[13px] text-ink shadow-card focus:border-line-strong focus:outline-none focus:ring-2 focus:ring-accent/50",
+        "h-8 rounded-full border border-line bg-surface pl-3 pr-7 text-[13px] text-ink shadow-card focus:border-line-strong focus:outline-none focus:ring-2 focus:ring-accent-line/30",
         className,
       )}
       {...props}
@@ -278,7 +279,7 @@ export function Label({ children, hint, htmlFor }: { children: React.ReactNode; 
 
 export function Segmented<T extends string>({ value, onChange, options, className }: { value: T; onChange: (v: T) => void; options: { value: T; label: React.ReactNode; count?: number }[]; className?: string }) {
   return (
-    <div className={cn("inline-flex h-8 items-center rounded-lg border border-line bg-surface-2 p-0.5", className)} role="tablist">
+    <div className={cn("inline-flex h-8 items-center rounded-full border border-line bg-surface-2 p-0.5", className)} role="tablist">
       {options.map((o) => (
         <button
           key={o.value}
@@ -286,7 +287,7 @@ export function Segmented<T extends string>({ value, onChange, options, classNam
           aria-selected={value === o.value}
           onClick={() => onChange(o.value)}
           className={cn(
-            "inline-flex h-full items-center gap-1.5 rounded-md px-2.5 text-xs font-medium text-ink-3 transition-colors hover:text-ink",
+            "inline-flex h-full items-center gap-1.5 rounded-full px-3 text-xs font-medium text-ink-3 transition-colors hover:text-ink",
             value === o.value && "bg-surface text-ink shadow-card",
           )}
         >
@@ -378,7 +379,7 @@ export function Modal({ open, onOpenChange, title, description, children, footer
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 z-40 bg-black/30 backdrop-blur-[1px] data-[state=open]:animate-fade-in" />
         <Dialog.Content
-          className="fixed left-1/2 top-[12vh] z-50 w-[calc(100%-2rem)] -translate-x-1/2 rounded-xl border border-line bg-surface shadow-pop outline-none data-[state=open]:animate-fade-in"
+          className="fixed left-1/2 top-[12vh] z-50 w-[calc(100%-2rem)] -translate-x-1/2 rounded-2xl border border-line bg-surface shadow-pop outline-none data-[state=open]:animate-fade-in"
           style={{ maxWidth: width }}
         >
           <div className="px-5 pt-5">
@@ -416,7 +417,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
           <div
             key={t.id}
             className={cn(
-              "pointer-events-auto animate-fade-in rounded-lg px-3.5 py-2 text-[13px] font-medium shadow-pop",
+              "pointer-events-auto animate-fade-in rounded-full px-4 py-2 text-[13px] font-medium shadow-pop",
               t.tone === "error" ? "bg-bad text-white" : "bg-ink text-bg",
             )}
           >

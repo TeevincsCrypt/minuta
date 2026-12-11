@@ -6,13 +6,13 @@ MINUTA is an AI meeting operating system that transforms conversations into deci
 
 Built for **Netlify Unwrapped 2026 · Week 2: Work Tools**.
 
-**Live:** https://minuta-ev4p.netlify.app
+**Live:** https://useminuta.netlify.app
 
 ---
 
 ## For judges: try it in 30 seconds
 
-1. Open https://minuta-ev4p.netlify.app and click **Explore the demo**. No sign-up or password is needed.
+1. Open https://useminuta.netlify.app and click **Explore the demo**. No sign-up or password is needed.
 2. You get a private copy of **Acme Studio**, a sample workspace with six meetings. Sample records are labelled *Sample*. Everything you add is analysed live and saved to Netlify Database.
 3. The **Guided demo** card on the Overview walks through the core flows:
    - open a meeting and read its transcript, with promises highlighted;

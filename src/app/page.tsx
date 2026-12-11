@@ -1,12 +1,11 @@
 import Link from "next/link";
 import {
-  ArrowRight,
   BrainCircuit,
   CalendarClock,
+  Check,
   CheckCircle2,
   Database,
   FileAudio,
-  GitBranch,
   Gavel,
   ListChecks,
   Lock,
@@ -17,71 +16,29 @@ import {
   Sparkles,
   TriangleAlert,
 } from "lucide-react";
-import { DemoButton, Logo } from "@/components/brand";
+import { DemoButton, Logo, LogoMark } from "@/components/brand";
 import { ThemeToggle } from "@/components/theme-toggle";
+
+const NAV = [
+  { href: "#how", label: "How it works" },
+  { href: "#commitments", label: "Commitments" },
+  { href: "#graph", label: "Graph" },
+  { href: "#privacy", label: "Privacy" },
+];
 
 export default function Landing() {
   return (
     <div className="min-h-screen bg-bg text-ink">
-      {/* Nav */}
-      <header className="sticky top-0 z-30 border-b border-line/70 bg-bg/80 backdrop-blur-md">
-        <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-5">
-          <Link href="/" aria-label="MINUTA home">
-            <Logo />
-          </Link>
-          <nav className="hidden items-center gap-6 text-[13px] text-ink-3 md:flex">
-            <a href="#how" className="hover:text-ink">How it works</a>
-            <a href="#commitments" className="hover:text-ink">Commitment Intelligence</a>
-            <a href="#graph" className="hover:text-ink">Commitment Graph</a>
-            <a href="#netlify" className="hover:text-ink">Platform</a>
-            <a href="#privacy" className="hover:text-ink">Privacy</a>
-          </nav>
-          <div className="flex items-center gap-2">
-            <ThemeToggle />
-            <Link href="/start" className="hidden h-8 items-center rounded-md px-3 text-[13px] font-medium text-ink-2 hover:bg-surface-2 hover:text-ink sm:inline-flex">
-              Start
-            </Link>
-            <DemoButton variant="primary" size="md">Explore the demo</DemoButton>
-          </div>
-        </div>
-      </header>
-
-      {/* Hero */}
-      <section className="relative overflow-hidden">
-        <div className="pointer-events-none absolute inset-0 [background-image:linear-gradient(to_right,var(--border)_1px,transparent_1px),linear-gradient(to_bottom,var(--border)_1px,transparent_1px)] [background-size:56px_56px] [mask-image:radial-gradient(ellipse_at_top,black_20%,transparent_70%)] opacity-60" />
-        <div className="relative mx-auto max-w-6xl px-5 pt-20 pb-16 md:pt-28">
-          <div className="mx-auto max-w-3xl text-center">
-            <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-line bg-surface px-3 py-1 text-xs text-ink-2 shadow-card">
-              <span className="size-1.5 rounded-full bg-accent-line" />
-              The AI operating system for meetings
-            </div>
-            <h1 className="font-serif text-[52px] leading-[1.02] tracking-[-0.01em] text-ink sm:text-[76px]">
-              Meetings end.
-              <br />
-              <span className="italic">Accountability</span> <span className="mark-strong not-italic">doesn’t.</span>
-            </h1>
-            <p className="mx-auto mt-6 max-w-xl text-[17px] leading-relaxed text-ink-2">
-              MINUTA turns conversations into decisions, tracks commitments across meetings, and helps teams follow through on the work that matters.
-            </p>
-            <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
-              <Link href="/start" className="inline-flex h-10 items-center gap-1.5 rounded-md bg-ink px-4 text-sm font-medium text-bg shadow-card hover:bg-ink/85">
-                Start with MINUTA <ArrowRight className="size-4" />
-              </Link>
-              <DemoButton size="lg" variant="secondary">Explore the demo</DemoButton>
-            </div>
-            <p className="mt-4 text-xs text-ink-4">No sign-up. The demo opens a private sample workspace just for you.</p>
-          </div>
-
-          <HeroPreview />
-        </div>
-      </section>
+      <Hero />
 
       {/* Positioning */}
-      <section className="border-y border-line bg-surface">
-        <div className="mx-auto grid max-w-6xl gap-10 px-5 py-16 md:grid-cols-2 md:items-center">
+      <section className="mx-auto max-w-6xl px-5 py-24">
+        <div className="grid gap-10 md:grid-cols-2 md:items-center">
           <div>
-            <p className="text-xs font-medium uppercase tracking-[0.18em] text-ink-3">Not another notetaker</p>
-            <h2 className="mt-3 font-serif text-4xl leading-tight">A meeting isn’t successful because it was recorded. It’s successful when its decisions produce results.</h2>
+            <Eyebrow>Not another notetaker</Eyebrow>
+            <h2 className="mt-4 font-display text-[34px] font-extrabold leading-[1.08] tracking-[-0.03em] sm:text-[42px]">
+              A meeting isn’t successful because it was recorded. It’s successful when its decisions produce results.
+            </h2>
           </div>
           <div className="grid gap-3 text-sm">
             <Compare bad="Transcripts nobody re-reads" good="Decisions you can search and cite" />
@@ -93,77 +50,79 @@ export default function Landing() {
       </section>
 
       {/* How it works */}
-      <section id="how" className="mx-auto max-w-6xl scroll-mt-20 px-5 py-20">
-        <SectionTitle eyebrow="How it works" title="From conversation to outcome, in four steps." />
-        <div className="mt-10 grid gap-px overflow-hidden rounded-xl border border-line bg-line md:grid-cols-4">
+      <section id="how" className="mx-auto max-w-6xl scroll-mt-20 px-5 pb-24">
+        <SectionTitle eyebrow="How it works" title="From conversation to outcome, in four steps." center />
+        <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {[
             { icon: <FileAudio />, title: "Capture", body: "Paste or upload a transcript, or upload a recording to transcribe. Add who was there and when." },
             { icon: <BrainCircuit />, title: "Extract", body: "AI identifies the summary, topics, decisions, commitments, owners, deadlines and open questions." },
             { icon: <ListChecks />, title: "Review & track", body: "You approve what’s saved. Commitments become living records with owners, deadlines and status." },
             { icon: <Repeat2 />, title: "Remember", body: "Next meeting, MINUTA recognises follow-ups, flags what slipped and briefs you before you walk in." },
           ].map((s, i) => (
-            <div key={s.title} className="bg-surface p-6">
+            <div key={s.title} className="rounded-3xl border border-line bg-surface p-6 shadow-card">
               <div className="flex items-center justify-between">
-                <span className="flex size-8 items-center justify-center rounded-lg bg-surface-2 text-ink-2 [&_svg]:size-4">{s.icon}</span>
-                <span className="font-mono text-xs text-ink-4">0{i + 1}</span>
+                <span className="clay-soft flex size-11 items-center justify-center rounded-2xl text-accent-text [&_svg]:size-5">{s.icon}</span>
+                <span className="rounded-full bg-surface-2 px-2.5 py-1 font-mono text-[11px] font-medium text-ink-3">0{i + 1}</span>
               </div>
-              <h3 className="mt-5 text-[15px] font-semibold">{s.title}</h3>
-              <p className="mt-1.5 text-[13px] leading-relaxed text-ink-3">{s.body}</p>
+              <h3 className="mt-6 font-display text-lg font-bold tracking-tight">{s.title}</h3>
+              <p className="mt-1.5 text-[13.5px] leading-relaxed text-ink-3">{s.body}</p>
             </div>
           ))}
         </div>
       </section>
 
       {/* Commitment intelligence */}
-      <section id="commitments" className="scroll-mt-20 border-y border-line bg-surface">
-        <div className="mx-auto max-w-6xl px-5 py-20">
-          <SectionTitle
-            eyebrow="Commitment Intelligence"
-            title="Every promise becomes a record. Every record gets followed up."
-            body="When someone says “I’ll finish the landing page by Wednesday”, MINUTA captures who, what and when, links it to the meeting it came from, and keeps watching across the meetings that follow."
-          />
-          <div className="mt-12 grid gap-6 lg:grid-cols-[1.1fr_1fr]">
-            <div className="rounded-xl border border-line bg-bg p-5">
-              <div className="mb-3 flex items-center gap-2 text-xs text-ink-3">
-                <ScrollText className="size-3.5" /> Monday · Website Redesign Sync
+      <section id="commitments" className="scroll-mt-20 px-2 sm:px-3">
+        <div className="rounded-[32px] bg-surface-2/70 sm:rounded-[40px]">
+          <div className="mx-auto max-w-6xl px-5 py-24">
+            <SectionTitle
+              eyebrow="Commitment Intelligence"
+              title="Every promise becomes a record. Every record gets followed up."
+              body="When someone says “I’ll finish the landing page by Wednesday”, MINUTA captures who, what and when, links it to the meeting it came from, and keeps watching across the meetings that follow."
+            />
+            <div className="mt-12 grid gap-5 lg:grid-cols-[1.1fr_1fr]">
+              <div className="rounded-3xl border border-line bg-surface p-6 shadow-card">
+                <div className="mb-4 flex items-center gap-2 text-xs font-medium text-ink-3">
+                  <ScrollText className="size-3.5" /> Monday · Website Redesign Sync
+                </div>
+                <div className="space-y-2.5 font-mono text-[12.5px] leading-relaxed text-ink-2">
+                  <p><span className="text-ink-4">Marcus:</span> Staging is live as of yesterday.</p>
+                  <p><span className="text-ink-4">Sarah:</span> <span className="mark text-ink">I’ll finish the landing page redesign by Wednesday.</span></p>
+                  <p><span className="text-ink-4">Diego:</span> The landing page is what the campaign is waiting on.</p>
+                </div>
+                <div className="mt-6 grid grid-cols-2 gap-2 sm:grid-cols-3">
+                  {[
+                    ["Commitment", "Finish landing page redesign"],
+                    ["Owner", "Sarah Chen"],
+                    ["Deadline", "Wednesday"],
+                    ["Project", "Website Redesign"],
+                    ["Source", "Monday’s meeting"],
+                    ["Status", "Pending"],
+                  ].map(([k, v]) => (
+                    <div key={k} className="rounded-2xl border border-line bg-bg px-3 py-2.5">
+                      <div className="text-[10px] font-semibold uppercase tracking-wider text-ink-4">{k}</div>
+                      <div className="mt-0.5 truncate text-[12.5px] font-semibold">{v}</div>
+                    </div>
+                  ))}
+                </div>
               </div>
-              <div className="space-y-2.5 font-mono text-[12.5px] leading-relaxed text-ink-2">
-                <p><span className="text-ink-4">Marcus:</span> Staging is live as of yesterday.</p>
-                <p><span className="text-ink-4">Sarah:</span> <span className="mark text-ink">I’ll finish the landing page redesign by Wednesday.</span></p>
-                <p><span className="text-ink-4">Diego:</span> The landing page is what the campaign is waiting on.</p>
+              <div className="rounded-3xl border border-line bg-surface p-6 shadow-card">
+                <div className="mb-5 text-xs font-medium text-ink-3">What happens next</div>
+                <ol className="relative space-y-5 border-l-2 border-line pl-5">
+                  <TimelineItem day="Monday" tone="neutral" title="Commitment recorded" body="Owner, deadline and source meeting saved to the workspace." />
+                  <TimelineItem day="Wednesday" tone="warn" title="Deadline arrives" body="No completion recorded. The commitment moves to Overdue." />
+                  <TimelineItem day="Friday" tone="bad" title="Follow-up meeting" body="“The landing page redesign was committed to in Monday’s meeting but has not been marked complete.”" />
+                  <TimelineItem day="Pattern" tone="accent" title="Repeated discussion detected" body="“Three meetings have discussed the website redesign without a recorded resolution.”" />
+                </ol>
+                <p className="mt-5 text-[11px] text-ink-4">Insights are AI-generated observations based on recorded meeting data, not independently verified facts.</p>
               </div>
-              <div className="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-3">
-                {[
-                  ["Commitment", "Finish landing page redesign"],
-                  ["Owner", "Sarah Chen"],
-                  ["Deadline", "Wednesday"],
-                  ["Project", "Website Redesign"],
-                  ["Source", "Monday’s meeting"],
-                  ["Status", "Pending"],
-                ].map(([k, v]) => (
-                  <div key={k} className="rounded-lg border border-line bg-surface px-3 py-2">
-                    <div className="text-[10px] font-medium uppercase tracking-wider text-ink-4">{k}</div>
-                    <div className="mt-0.5 truncate text-[12.5px] font-medium">{v}</div>
-                  </div>
-                ))}
-              </div>
-            </div>
-            <div className="rounded-xl border border-line bg-bg p-5">
-              <div className="mb-4 text-xs font-medium text-ink-3">What happens next</div>
-              <ol className="relative space-y-5 border-l border-line pl-5">
-                <TimelineItem day="Monday" tone="neutral" title="Commitment recorded" body="Owner, deadline and source meeting saved to the workspace." />
-                <TimelineItem day="Wednesday" tone="warn" title="Deadline arrives" body="No completion recorded. The commitment moves to Overdue." />
-                <TimelineItem day="Friday" tone="bad" title="Follow-up meeting" body="“The landing page redesign was committed to in Monday’s meeting but has not been marked complete.”" />
-                <TimelineItem day="Pattern" tone="accent" title="Repeated discussion detected" body="“Three meetings have discussed the website redesign without a recorded resolution.”" />
-              </ol>
-              <p className="mt-5 text-[11px] text-ink-4">Insights are AI-generated observations based on recorded meeting data, not independently verified facts.</p>
             </div>
           </div>
         </div>
       </section>
 
       {/* Graph */}
-      <section id="graph" className="mx-auto max-w-6xl scroll-mt-20 px-5 py-20">
+      <section id="graph" className="mx-auto max-w-6xl scroll-mt-20 px-5 py-24">
         <div className="grid gap-10 lg:grid-cols-[1fr_1.3fr] lg:items-center">
           <SectionTitle
             eyebrow="Commitment Graph"
@@ -175,41 +134,45 @@ export default function Landing() {
       </section>
 
       {/* Capabilities */}
-      <section className="border-y border-line bg-surface">
-        <div className="mx-auto max-w-6xl px-5 py-20">
-          <SectionTitle eyebrow="Capabilities" title="Before, during and after every important meeting." />
-          <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {[
-              { icon: <Sparkles />, title: "Meeting intelligence", body: "Summaries, topics, decisions, commitments, action items and unresolved questions from every transcript." },
-              { icon: <Gavel />, title: "Decision engine", body: "Every decision with its context, people and source. Ask “what did we decide about the launch?” and get cited answers." },
-              { icon: <ListChecks />, title: "Action engine", body: "Turn discussion into tasks with owners, priorities and deadlines. Nothing is saved without your review." },
-              { icon: <MessagesSquare />, title: "Meeting memory", body: "An assistant that answers from your stored history, cites its sources, and says so when it doesn’t know." },
-              { icon: <CalendarClock />, title: "Pre-meeting briefings", body: "Outstanding commitments, past decisions, open questions and a suggested agenda before you start." },
-              { icon: <TriangleAlert />, title: "Pattern detection", body: "Missed deadlines, repeated promises, unowned work and topics that keep returning without resolution." },
-            ].map((c) => (
-              <div key={c.title} className="rounded-xl border border-line bg-bg p-5">
-                <span className="flex size-8 items-center justify-center rounded-lg bg-surface text-ink-2 shadow-card [&_svg]:size-4">{c.icon}</span>
-                <h3 className="mt-4 text-[15px] font-semibold">{c.title}</h3>
-                <p className="mt-1.5 text-[13px] leading-relaxed text-ink-3">{c.body}</p>
-              </div>
-            ))}
-          </div>
+      <section className="mx-auto max-w-6xl px-5 pb-24">
+        <SectionTitle eyebrow="Capabilities" title="Before, during and after every important meeting." center />
+        <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {[
+            { icon: <Sparkles />, title: "Meeting intelligence", body: "Summaries, topics, decisions, commitments, action items and unresolved questions from every transcript." },
+            { icon: <Gavel />, title: "Decision engine", body: "Every decision with its context, people and source. Ask “what did we decide about the launch?” and get cited answers." },
+            { icon: <ListChecks />, title: "Action engine", body: "Turn discussion into tasks with owners, priorities and deadlines. Nothing is saved without your review." },
+            { icon: <MessagesSquare />, title: "Meeting memory", body: "An assistant that answers from your stored history, cites its sources, and says so when it doesn’t know." },
+            { icon: <CalendarClock />, title: "Pre-meeting briefings", body: "Outstanding commitments, past decisions, open questions and a suggested agenda before you start." },
+            { icon: <TriangleAlert />, title: "Pattern detection", body: "Missed deadlines, repeated promises, unowned work and topics that keep returning without resolution." },
+          ].map((c) => (
+            <div key={c.title} className="group rounded-3xl border border-line bg-surface p-6 shadow-card transition-transform hover:-translate-y-1">
+              <span className="flex size-11 items-center justify-center rounded-2xl bg-accent-soft text-accent-text transition-colors group-hover:bg-accent group-hover:text-accent-ink [&_svg]:size-5">{c.icon}</span>
+              <h3 className="mt-5 font-display text-lg font-bold tracking-tight">{c.title}</h3>
+              <p className="mt-1.5 text-[13.5px] leading-relaxed text-ink-3">{c.body}</p>
+            </div>
+          ))}
         </div>
       </section>
 
       {/* Netlify */}
-      <section id="netlify" className="mx-auto max-w-6xl scroll-mt-20 px-5 py-20">
+      <section id="netlify" className="mx-auto max-w-6xl scroll-mt-20 px-5 pb-24">
         <SectionTitle eyebrow="Platform" title="Intelligence and memory, built into the platform." />
         <div className="mt-10 grid gap-4 md:grid-cols-2">
-          <div className="rounded-xl border border-line bg-surface p-6">
-            <div className="flex items-center gap-2 text-sm font-semibold"><Network className="size-4" /> Netlify AI Gateway</div>
-            <p className="mt-2 text-[13px] leading-relaxed text-ink-3">
+          <div className="clay rounded-3xl p-7 text-white">
+            <div className="flex items-center gap-2.5 font-display text-lg font-bold">
+              <span className="flex size-9 items-center justify-center rounded-xl bg-white/20"><Network className="size-4.5" /></span>
+              Netlify AI Gateway
+            </div>
+            <p className="mt-3 text-[13.5px] leading-relaxed text-white/85">
               Powers meeting analysis, structured decision and commitment extraction, follow-up detection, briefings, daily insights and the memory assistant. Every model call runs server-side in Netlify Functions; outputs are schema-validated before anything is saved.
             </p>
           </div>
-          <div className="rounded-xl border border-line bg-surface p-6">
-            <div className="flex items-center gap-2 text-sm font-semibold"><Database className="size-4" /> Netlify Database</div>
-            <p className="mt-2 text-[13px] leading-relaxed text-ink-3">
+          <div className="rounded-3xl border border-line bg-surface p-7 shadow-card">
+            <div className="flex items-center gap-2.5 font-display text-lg font-bold">
+              <span className="flex size-9 items-center justify-center rounded-xl bg-accent-soft text-accent-text"><Database className="size-4.5" /></span>
+              Netlify Database
+            </div>
+            <p className="mt-3 text-[13.5px] leading-relaxed text-ink-3">
               Postgres stores meetings, transcripts, people, decisions, commitments, their follow-up history, tasks, insights and conversations, so MINUTA can connect conversations across time. Every figure on the dashboard is computed from these records.
             </p>
           </div>
@@ -217,46 +180,265 @@ export default function Landing() {
       </section>
 
       {/* Privacy */}
-      <section id="privacy" className="scroll-mt-20 border-t border-line bg-surface">
-        <div className="mx-auto grid max-w-6xl gap-8 px-5 py-16 md:grid-cols-[1fr_2fr]">
-          <div className="flex items-center gap-2 text-sm font-semibold"><Lock className="size-4" /> How your meeting data is handled</div>
-          <ul className="grid gap-3 text-[13px] leading-relaxed text-ink-3 sm:grid-cols-2">
-            <li>Transcripts and records live in your workspace in Netlify Database. Access is checked on every request.</li>
-            <li>AI runs server-side through Netlify AI Gateway. No API keys ever reach the browser.</li>
-            <li>Only the records relevant to a question are sent to the model, never your whole history.</li>
-            <li>Delete any meeting, or the whole workspace and everything in it, from Settings.</li>
-            <li>AI suggestions are reviewed by you before they become decisions, commitments or tasks.</li>
-            <li>MINUTA records what your team reports. It does not independently verify that work was completed.</li>
+      <section id="privacy" className="mx-auto max-w-6xl scroll-mt-20 px-5 pb-24">
+        <div className="grid gap-8 rounded-3xl border border-line bg-surface p-7 shadow-card md:grid-cols-[1fr_2fr] sm:p-9">
+          <div>
+            <span className="flex size-11 items-center justify-center rounded-2xl bg-accent-soft text-accent-text"><Lock className="size-5" /></span>
+            <h2 className="mt-4 font-display text-2xl font-extrabold tracking-tight">How your meeting data is handled</h2>
+          </div>
+          <ul className="grid gap-x-6 gap-y-3 text-[13.5px] leading-relaxed text-ink-3 sm:grid-cols-2">
+            {[
+              "Transcripts and records live in your workspace in Netlify Database. Access is checked on every request.",
+              "AI runs server-side through Netlify AI Gateway. No API keys ever reach the browser.",
+              "Only the records relevant to a question are sent to the model, never your whole history.",
+              "Delete any meeting, or the whole workspace and everything in it, from Settings.",
+              "AI suggestions are reviewed by you before they become decisions, commitments or tasks.",
+              "MINUTA records what your team reports. It does not independently verify that work was completed.",
+            ].map((t) => (
+              <li key={t} className="flex gap-2.5">
+                <Check className="mt-1 size-3.5 shrink-0 text-accent-text" />
+                {t}
+              </li>
+            ))}
           </ul>
         </div>
       </section>
 
       {/* CTA */}
-      <section className="mx-auto max-w-6xl px-5 py-24 text-center">
-        <h2 className="font-serif text-5xl leading-tight">Every conversation. Every commitment.<br className="hidden sm:block" /> <span className="italic">Every outcome.</span></h2>
-        <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
-          <Link href="/start" className="inline-flex h-10 items-center gap-1.5 rounded-md bg-ink px-4 text-sm font-medium text-bg shadow-card hover:bg-ink/85">
-            Start with MINUTA <ArrowRight className="size-4" />
-          </Link>
-          <DemoButton size="lg" variant="secondary">Explore the demo</DemoButton>
+      <section className="px-2 pb-2 sm:px-3 sm:pb-3">
+        <div className="clay relative overflow-hidden rounded-[32px] px-5 py-20 text-center text-white sm:rounded-[40px] sm:py-28">
+          <Arcs className="text-white/15" />
+          <LogoMark size={64} color="#ffffff" className="relative mx-auto" />
+          <h2 className="relative mx-auto mt-6 max-w-5xl font-display text-[38px] font-extrabold leading-[1.02] tracking-[-0.04em] sm:text-[60px]">
+            Every conversation. Every commitment. Every outcome.
+          </h2>
+          <div className="relative mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row">
+            <DemoButton size="lg" variant="secondary" withArrow className="border-0 bg-white text-[#5c0498] hover:bg-white/90">
+              Explore the demo
+            </DemoButton>
+            <Link href="/start" className="inline-flex h-11 items-center gap-1.5 rounded-full bg-white/15 px-5 text-sm font-semibold text-white ring-1 ring-inset ring-white/30 hover:bg-white/25">
+              Start your workspace
+            </Link>
+          </div>
+          <p className="relative mt-4 text-xs text-white/70">No sign-up. The demo opens a private sample workspace just for you.</p>
         </div>
-      </section>
-
-      <footer className="border-t border-line">
-        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-3 px-5 py-6 text-xs text-ink-4 sm:flex-row">
-          <Logo size={18} />
+        <footer className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-3 px-5 py-7 text-xs text-ink-4 sm:flex-row">
+          <Logo size={22} />
           <span>Built for Netlify Unwrapped 2026 · Work Tools · Powered by Netlify AI Gateway & Netlify Database</span>
-        </div>
-      </footer>
+        </footer>
+      </section>
     </div>
   );
 }
 
-function SectionTitle({ eyebrow, title, body }: { eyebrow: string; title: string; body?: string }) {
+// ---------------------------------------------------------------------------------------------
+// Hero
+// ---------------------------------------------------------------------------------------------
+
+function Hero() {
   return (
-    <div className="max-w-2xl">
-      <p className="text-xs font-medium uppercase tracking-[0.18em] text-ink-3">{eyebrow}</p>
-      <h2 className="mt-3 font-serif text-4xl leading-[1.08]">{title}</h2>
+    <div className="p-2 sm:p-3">
+      <section className="hero-bg relative overflow-hidden rounded-[28px] border border-white/80 sm:rounded-[40px] dark:border-line">
+        <Arcs className="text-white dark:text-white/10" />
+
+        {/* Nav */}
+        <header className="relative z-20 grid grid-cols-[1fr_auto] items-center gap-3 px-4 py-4 sm:px-7 sm:py-5 md:grid-cols-[1fr_auto_1fr]">
+          <Link href="/" aria-label="MINUTA home" className="justify-self-start">
+            <Logo />
+          </Link>
+          <nav className="hidden items-center gap-1.5 md:flex" aria-label="Sections">
+            {NAV.map((n) => (
+              <a
+                key={n.href}
+                href={n.href}
+                className="inline-flex h-8 items-center rounded-full border border-white bg-white/75 px-4 text-[13px] font-medium text-ink-2 shadow-[0_1px_2px_rgb(60_20_110/0.06)] backdrop-blur transition-colors hover:text-ink dark:border-line dark:bg-surface/60"
+              >
+                {n.label}
+              </a>
+            ))}
+          </nav>
+          <div className="flex items-center justify-self-end gap-1 sm:gap-2">
+            <ThemeToggle />
+            <Link href="/start" className="hidden h-9 items-center px-3 text-[13px] font-semibold text-ink-2 hover:text-ink sm:inline-flex">
+              Start
+            </Link>
+            <DemoButton variant="primary" size="md" className="h-9">
+              Explore the demo
+            </DemoButton>
+          </div>
+        </header>
+
+        {/* Floating objects */}
+        <div aria-hidden className="pointer-events-none absolute inset-0 z-0 hidden lg:block">
+          <div className="float-slow absolute left-[4%] top-[47%] [--r:-10deg] xl:left-[7%]">
+            <div className="clay-soft flex items-center gap-2.5 rounded-[22px] py-3 pl-3 pr-5">
+              <span className="flex size-9 items-center justify-center rounded-full bg-good text-white shadow-[inset_0_-3px_6px_rgb(0_0_0/0.2)]">
+                <Check className="size-5" strokeWidth={3} />
+              </span>
+              <span className="text-left">
+                <span className="block text-[11px] font-semibold uppercase tracking-wider text-accent-text/70">Fulfilled</span>
+                <span className="block font-display text-sm font-bold text-[#3a0761] dark:text-white">Landing page shipped</span>
+              </span>
+            </div>
+          </div>
+          <div className="float-fast absolute right-[9%] top-[13%] [--r:12deg]">
+            <Sparkle />
+          </div>
+          <div className="float-med absolute -right-10 bottom-[-40px] [--r:-8deg] xl:right-[2%]">
+            <div className="clay flex size-[260px] items-center justify-center rounded-[64px]">
+              <LogoMark size={170} color="#ffffff" className="drop-shadow-[0_6px_10px_rgb(40_0_80/0.35)]" />
+            </div>
+          </div>
+          <div className="float-slow absolute bottom-[26%] right-[25%] [--r:6deg] xl:right-[24%]">
+            <div className="flex items-center gap-2 rounded-full border border-white bg-white/85 px-3.5 py-2 text-[12px] font-semibold text-ink-2 shadow-pop backdrop-blur dark:border-line dark:bg-surface/80">
+              <span className="size-2 rounded-full bg-warn" /> Deadline moved twice
+            </div>
+          </div>
+        </div>
+
+        {/* Headline */}
+        <div className="relative z-10 px-4 pt-10 text-center sm:pt-14 lg:pt-16">
+          <h1 className="mx-auto font-display text-[46px] font-extrabold leading-[0.98] tracking-[-0.045em] text-ink sm:text-[76px] lg:text-[100px]">
+            Meetings end.
+            <br />
+            <span className="inline-flex items-center gap-3 sm:gap-5">
+              <PeopleChips />
+              Accountability
+            </span>
+            <br />
+            doesn’t.
+          </h1>
+        </div>
+
+        {/* Lower band: copy + CTA, the device, room for the mascot */}
+        <div className="relative z-10 mx-auto mt-10 grid max-w-6xl items-end gap-10 px-5 lg:mt-6 lg:grid-cols-[1fr_auto_1fr]">
+          <div className="mx-auto max-w-[300px] pb-2 text-center lg:mx-0 lg:mb-20 lg:justify-self-start lg:text-left">
+            <p className="text-[15px] leading-relaxed text-ink-2">
+              MINUTA turns conversations into decisions, tracks every commitment across meetings, and makes sure your team follows through.
+            </p>
+            <div className="mt-5 flex flex-wrap items-center justify-center gap-2.5 lg:justify-start">
+              <DemoButton variant="dark" size="lg" withArrow>
+                Try the demo
+              </DemoButton>
+              <Link href="/start" className="inline-flex h-11 items-center rounded-full border border-white bg-white/80 px-5 text-sm font-semibold text-ink shadow-card hover:bg-white dark:border-line dark:bg-surface">
+                Start free
+              </Link>
+            </div>
+            <p className="mt-3 text-xs text-ink-4">No sign-up · a private sample workspace</p>
+          </div>
+          <Device />
+          <div className="hidden lg:block" />
+        </div>
+      </section>
+    </div>
+  );
+}
+
+function PeopleChips() {
+  const chip = "flex size-[44px] items-center justify-center rounded-full border-[3px] border-white text-[13px] font-bold tracking-normal text-white shadow-[0_8px_18px_-6px_rgb(60_20_110/0.4)] sm:size-[64px] sm:border-4 sm:text-lg lg:size-[76px] lg:text-xl dark:border-surface";
+  return (
+    <span className="hidden items-center sm:inline-flex" aria-hidden>
+      <span className={chip} style={{ background: "linear-gradient(150deg,#ff7a8a,#e5484d)" }}>SC</span>
+      <span className={`${chip} -ml-3 bg-white dark:bg-surface`}>
+        <LogoMark size={40} />
+      </span>
+      <span className={`${chip} -ml-3`} style={{ background: "linear-gradient(150deg,#6e8cff,#3e63dd)" }}>MB</span>
+    </span>
+  );
+}
+
+/** Product illustration: a commitment captured from a meeting, as it appears in MINUTA. */
+function Device() {
+  return (
+    <div className="relative mx-auto h-[380px] w-[310px] overflow-hidden sm:h-[420px] sm:w-[330px]" aria-label="Illustration: MINUTA captures a promise made in a meeting">
+      <div className="absolute inset-x-0 top-0 h-[480px] rounded-[44px] border-[7px] border-white bg-gradient-to-b from-[#f6ebff] to-[#e4cdf8] p-4 shadow-pop dark:border-surface-3 dark:from-[#2a1840] dark:to-[#1d1230]">
+        <div className="flex items-center justify-between px-2 pt-1 text-[12px] font-semibold text-ink">
+          <span>Mon 9:41</span>
+          <span className="h-5 w-20 rounded-full bg-ink/90" />
+          <span className="flex gap-0.5">
+            <span className="h-2.5 w-1 rounded-sm bg-ink" />
+            <span className="h-2.5 w-1 rounded-sm bg-ink" />
+            <span className="h-2.5 w-1 rounded-sm bg-ink/40" />
+          </span>
+        </div>
+        <div className="mt-6 flex justify-center">
+          <div className="clay flex size-[70px] items-center justify-center rounded-[22px]">
+            <LogoMark size={46} color="#ffffff" />
+          </div>
+        </div>
+        <div className="mt-6 rounded-[26px] bg-white p-5 text-left shadow-[0_16px_30px_-18px_rgb(60_20_110/0.5)] dark:bg-surface">
+          <div className="flex items-center justify-between">
+            <span className="rounded-full bg-accent px-2.5 py-1 text-[9.5px] font-bold uppercase tracking-wider text-accent-ink">Promise detected</span>
+            <Sparkles className="size-4 text-accent-text" />
+          </div>
+          <p className="mt-3 font-display text-[23px] font-extrabold leading-[1.18] tracking-[-0.02em] text-ink">
+            “I’ll finish the <span className="promise-underline">landing page</span> by <span className="promise-underline">Wednesday</span>.”
+          </p>
+          <p className="mt-3 text-[12px] text-ink-3">Sarah Chen · Website Redesign Sync</p>
+        </div>
+        <div className="mt-3 flex items-center gap-3 rounded-[22px] bg-white/80 p-3.5 text-left dark:bg-surface/80">
+          <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-accent-soft text-accent-text">
+            <CalendarClock className="size-4" />
+          </span>
+          <span className="min-w-0">
+            <span className="block text-[12.5px] font-semibold text-ink">Tracked until it’s done</span>
+            <span className="block text-[11.5px] text-ink-3">Owner Sarah · Due Wednesday</span>
+          </span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function Sparkle() {
+  return (
+    <svg width="110" height="110" viewBox="0 0 100 100" className="drop-shadow-[0_18px_24px_rgb(92_4_152/0.35)]">
+      <defs>
+        <linearGradient id="sparkle-fill" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#d8b4fe" />
+          <stop offset="0.55" stopColor="#a855f7" />
+          <stop offset="1" stopColor="#6d10b5" />
+        </linearGradient>
+        <radialGradient id="sparkle-shine" cx="0.35" cy="0.3" r="0.4">
+          <stop offset="0" stopColor="#fff" stopOpacity="0.8" />
+          <stop offset="1" stopColor="#fff" stopOpacity="0" />
+        </radialGradient>
+      </defs>
+      <path d="M50 4C54 34 66 46 96 50C66 54 54 66 50 96C46 66 34 54 4 50C34 46 46 34 50 4Z" fill="url(#sparkle-fill)" stroke="url(#sparkle-fill)" strokeWidth="6" strokeLinejoin="round" />
+      <path d="M50 4C54 34 66 46 96 50C66 54 54 66 50 96C46 66 34 54 4 50C34 46 46 34 50 4Z" fill="url(#sparkle-shine)" />
+    </svg>
+  );
+}
+
+/** Large, thin sweeping curves behind the hero and CTA. */
+function Arcs({ className }: { className?: string }) {
+  return (
+    <svg aria-hidden className={`pointer-events-none absolute inset-0 h-full w-full ${className ?? ""}`} viewBox="0 0 1200 800" preserveAspectRatio="none" fill="none">
+      <path d="M-80 520 C 180 140, 620 60, 900 260 S 1300 620, 1320 300" stroke="currentColor" strokeWidth="2.5" vectorEffect="non-scaling-stroke" />
+      <path d="M-60 760 C 260 560, 520 700, 760 520 S 1120 180, 1300 120" stroke="currentColor" strokeWidth="2" vectorEffect="non-scaling-stroke" />
+      <path d="M200 -40 C 120 200, 300 420, 160 860" stroke="currentColor" strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
+    </svg>
+  );
+}
+
+// ---------------------------------------------------------------------------------------------
+// Sections
+// ---------------------------------------------------------------------------------------------
+
+function Eyebrow({ children }: { children: React.ReactNode }) {
+  return (
+    <span className="inline-flex h-7 items-center gap-1.5 rounded-full bg-accent-soft px-3 text-xs font-semibold text-accent-text">
+      <span className="size-1.5 rounded-full bg-accent-line" />
+      {children}
+    </span>
+  );
+}
+
+function SectionTitle({ eyebrow, title, body, center }: { eyebrow: string; title: string; body?: string; center?: boolean }) {
+  return (
+    <div className={center ? "mx-auto max-w-2xl text-center" : "max-w-2xl"}>
+      <Eyebrow>{eyebrow}</Eyebrow>
+      <h2 className="mt-4 font-display text-[34px] font-extrabold leading-[1.05] tracking-[-0.03em] sm:text-[44px]">{title}</h2>
       {body && <p className="mt-4 text-[15px] leading-relaxed text-ink-3">{body}</p>}
     </div>
   );
@@ -264,84 +446,25 @@ function SectionTitle({ eyebrow, title, body }: { eyebrow: string; title: string
 
 function Compare({ bad, good }: { bad: string; good: string }) {
   return (
-    <div className="grid grid-cols-2 overflow-hidden rounded-lg border border-line">
-      <div className="bg-bg px-4 py-3 text-ink-4 line-through decoration-ink-4/50">{bad}</div>
-      <div className="flex items-center gap-2 px-4 py-3 font-medium"><CheckCircle2 className="size-4 shrink-0 text-good" />{good}</div>
+    <div className="grid grid-cols-2 overflow-hidden rounded-2xl border border-line bg-surface shadow-card">
+      <div className="bg-surface-2/60 px-4 py-3.5 text-ink-4 line-through decoration-ink-4/50">{bad}</div>
+      <div className="flex items-center gap-2 px-4 py-3.5 font-semibold">
+        <CheckCircle2 className="size-4 shrink-0 text-accent-text" />
+        {good}
+      </div>
     </div>
   );
 }
 
 function TimelineItem({ day, title, body, tone }: { day: string; title: string; body: string; tone: "neutral" | "warn" | "bad" | "accent" }) {
-  const dot = { neutral: "bg-ink-3", warn: "bg-warn", bad: "bg-bad", accent: "bg-accent-line" }[tone];
+  const dot = { neutral: "bg-ink-3", warn: "bg-warn", bad: "bg-bad", accent: "bg-accent" }[tone];
   return (
     <li className="relative">
-      <span className={`absolute -left-[25px] top-1 size-2.5 rounded-full ring-4 ring-bg ${dot}`} />
-      <div className="text-[11px] font-medium uppercase tracking-wider text-ink-4">{day}</div>
-      <div className="mt-0.5 text-[13.5px] font-semibold">{title}</div>
+      <span className={`absolute -left-[27px] top-1 size-3 rounded-full ring-4 ring-surface ${dot}`} />
+      <div className="text-[11px] font-semibold uppercase tracking-wider text-ink-4">{day}</div>
+      <div className="mt-0.5 text-[14px] font-bold">{title}</div>
       <p className="mt-0.5 text-[13px] leading-relaxed text-ink-3">{body}</p>
     </li>
-  );
-}
-
-/** Static product illustration for the landing page (the live app is one click away). */
-function HeroPreview() {
-  const rows = [
-    { who: "Marcus Bell", c: "#3e63dd", what: "Deliver clickable prototype to Northwind", status: "Overdue", tone: "bg-bad-soft text-bad", due: "4 days overdue" },
-    { who: "Sarah Chen", c: "#e5484d", what: "Finish the landing page redesign", status: "Moved twice", tone: "bg-warn-soft text-warn", due: "Due Thursday" },
-    { who: "Diego Alvarez", c: "#8e4ec6", what: "Bring a pricing proposal for new tiers", status: "Open", tone: "bg-surface-2 text-ink-2", due: "Due tomorrow" },
-    { who: "Tom Becker", c: "#0d9488", what: "Migrate navigation components to Atlas", status: "Fulfilled", tone: "bg-good-soft text-good", due: "Done" },
-  ];
-  return (
-    <div className="relative mx-auto mt-16 max-w-5xl">
-      <div className="rounded-2xl border border-line bg-surface p-2 shadow-pop">
-        <div className="flex items-center gap-1.5 px-2 pb-2">
-          <span className="size-2.5 rounded-full bg-surface-3" />
-          <span className="size-2.5 rounded-full bg-surface-3" />
-          <span className="size-2.5 rounded-full bg-surface-3" />
-          <span className="ml-3 text-[11px] text-ink-4">minuta · Overview</span>
-        </div>
-        <div className="grid gap-2 rounded-xl border border-line bg-bg p-3 md:grid-cols-[1.35fr_1fr]">
-          <div className="rounded-lg border border-line bg-surface p-4">
-            <div className="flex items-center gap-2 text-xs font-medium text-ink-3"><Sparkles className="size-3.5" /> Daily briefing</div>
-            <p className="mt-2 font-serif text-[22px] leading-snug">
-              Good morning. You have <span className="mark">8 active commitments</span>, 2 due this week and <span className="mark">2 overdue</span>. The website redesign has appeared in your last three meetings without a recorded resolution.
-            </p>
-            <div className="mt-4 divide-y divide-line rounded-lg border border-line">
-              {rows.map((r) => (
-                <div key={r.what} className="flex items-center gap-3 px-3 py-2 text-[12.5px]">
-                  <span className="flex size-5 items-center justify-center rounded-full text-[9px] font-semibold text-white" style={{ background: r.c }}>
-                    {r.who.split(" ").map((p) => p[0]).join("")}
-                  </span>
-                  <span className="min-w-0 flex-1 truncate">{r.what}</span>
-                  <span className="hidden text-ink-4 sm:inline">{r.due}</span>
-                  <span className={`rounded px-1.5 py-0.5 text-[10.5px] font-medium ${r.tone}`}>{r.status}</span>
-                </div>
-              ))}
-            </div>
-          </div>
-          <div className="grid gap-2">
-            <div className="grid grid-cols-2 gap-2">
-              {[
-                ["Follow-through", "71%"],
-                ["Overdue", "2"],
-                ["Decisions", "7"],
-                ["Missed deadlines", "2"],
-              ].map(([k, v]) => (
-                <div key={k} className="rounded-lg border border-line bg-surface p-3">
-                  <div className="text-[11px] text-ink-3">{k}</div>
-                  <div className="mt-1 text-2xl font-semibold tabular-nums">{v}</div>
-                </div>
-              ))}
-            </div>
-            <div className="rounded-lg border border-line bg-surface p-3">
-              <div className="flex items-center gap-2 text-xs font-medium text-ink-3"><GitBranch className="size-3.5" /> Pattern detected</div>
-              <p className="mt-1.5 text-[12.5px] leading-relaxed text-ink-2">“Finish the landing page redesign” was re-committed twice after missing its original Wednesday deadline.</p>
-            </div>
-          </div>
-        </div>
-      </div>
-      <p className="mt-3 text-center text-[11px] text-ink-4">Illustration of the overview. The demo workspace shows the real, working product with sample data.</p>
-    </div>
   );
 }
 
@@ -358,31 +481,34 @@ function GraphPreview() {
     [0, 1], [1, 2], [2, 3], [2, 4], [2, 5],
   ];
   return (
-    <div className="relative h-[290px] overflow-hidden rounded-xl border border-line bg-surface [background-image:radial-gradient(var(--border)_1px,transparent_1px)] [background-size:16px_16px]">
-      <svg className="absolute inset-0 h-full w-full" aria-hidden>
-        {edges.map(([a, b]) => {
-          const A = nodes[a];
-          const B = nodes[b];
-          const x1 = A.x + A.w + 10, y1 = A.y + 32, x2 = B.x + 10, y2 = B.y + 32;
-          const back = x2 < x1;
-          return (
-            <path
-              key={`${a}-${b}`}
-              d={back ? `M ${A.x + 95} ${A.y + 58} C ${A.x + 95} ${B.y}, ${B.x + 95} ${A.y + 80}, ${B.x + 95} ${B.y + 6}` : `M ${x1} ${y1} C ${x1 + 30} ${y1}, ${x2 - 30} ${y2}, ${x2} ${y2}`}
-              fill="none"
-              stroke={b === 4 || b === 5 ? "var(--bad)" : "var(--border-strong)"}
-              strokeDasharray={b === 5 ? "4 4" : undefined}
-              strokeWidth="1.5"
-            />
-          );
-        })}
-      </svg>
-      {nodes.map((n) => (
-        <div key={n.label} className={`absolute rounded-lg border bg-surface px-3 py-2 shadow-card ${n.tone}`} style={{ left: n.x + 10, top: n.y + 12, width: n.w }}>
-          <div className="text-[9.5px] font-medium uppercase tracking-wider text-ink-4">{n.kind}</div>
-          <div className="truncate text-[12px] font-medium">{n.label}</div>
-        </div>
-      ))}
+    <div className="relative h-[300px] overflow-x-auto overflow-y-hidden rounded-3xl border border-line bg-surface shadow-card [background-image:radial-gradient(var(--border-strong)_1px,transparent_1px)] [background-size:18px_18px]">
+      <div className="relative h-full w-[620px]">
+        <svg className="absolute inset-0 h-full w-full" aria-hidden>
+          {edges.map(([a, b]) => {
+            const A = nodes[a];
+            const B = nodes[b];
+            const x1 = A.x + A.w + 10, y1 = A.y + 32, x2 = B.x + 10, y2 = B.y + 32;
+            const back = x2 < x1;
+            return (
+              <path
+                key={`${a}-${b}`}
+                d={back ? `M ${A.x + 95} ${A.y + 58} C ${A.x + 95} ${B.y}, ${B.x + 95} ${A.y + 80}, ${B.x + 95} ${B.y + 6}` : `M ${x1} ${y1} C ${x1 + 30} ${y1}, ${x2 - 30} ${y2}, ${x2} ${y2}`}
+                fill="none"
+                stroke={b === 4 || b === 5 ? "var(--bad)" : b === 2 || b === 3 ? "var(--accent-line)" : "var(--border-strong)"}
+                strokeDasharray={b === 5 ? "4 4" : undefined}
+                strokeWidth="1.75"
+              />
+            );
+          })}
+        </svg>
+        {nodes.map((n) => (
+          <div key={n.label} className={`absolute rounded-2xl border-[1.5px] bg-surface px-3 py-2 shadow-card ${n.tone}`} style={{ left: n.x + 10, top: n.y + 12, width: n.w }}>
+            <div className="text-[9.5px] font-semibold uppercase tracking-wider text-ink-4">{n.kind}</div>
+            <div className="truncate text-[12px] font-semibold">{n.label}</div>
+          </div>
+        ))}
+      </div>
     </div>
   );
 }
+

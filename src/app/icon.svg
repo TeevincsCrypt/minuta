@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="20 14 92 92" width="92" height="92">
+  <style>@media (prefers-color-scheme: dark){g{fill:#c99bf5}rect[stroke]{stroke:#c99bf5}}</style>
+  <defs>
+    <mask id="m" maskUnits="userSpaceOnUse" x="0" y="0" width="140" height="130">
+      <rect x="0" y="0" width="140" height="130" fill="#fff"/>
+      <path d="M70 87V64.5a3.5 3.5 0 0 1 7 0V81a3.5 3.5 0 0 1 7 0a3.5 3.5 0 0 1 7 0a3.5 3.5 0 0 1 7 0V98q0 7.5-7.5 7.5H81q-5 0-9-3.5L58.5 88.5q-3-3.5-.5-7q3-3.2 6.5-.5Z" fill="#000" stroke="#000" stroke-width="5" stroke-linejoin="round"/>
+      <rect x="54" y="19" width="5" height="8" fill="#000"/>
+      <rect x="83.5" y="19" width="5" height="8" fill="#000"/>
+    </mask>
+  </defs>
+  <g fill="#5c0498">
+    <g mask="url(#m)">
+      <rect x="34.5" y="23.2" width="61.6" height="67" rx="6.5" fill="none" stroke="#5c0498" stroke-width="4.6"/>
+      <rect x="32.2" y="35.8" width="66" height="4.6"/>
+      <rect x="40" y="46.5" width="7" height="7" rx="1.6"/>
+      <rect x="55" y="46.5" width="7" height="7" rx="1.6"/>
+      <rect x="70" y="46.5" width="7" height="7" rx="1.6"/>
+      <rect x="85" y="46.5" width="7" height="7" rx="1.6"/>
+      <rect x="40" y="61.5" width="7" height="7" rx="1.6"/>
+      <rect x="55" y="61.5" width="7" height="7" rx="1.6"/>
+      <rect x="85" y="61.5" width="7" height="7" rx="1.6"/>
+      <rect x="40" y="78" width="7" height="7" rx="1.6"/>
+    </g>
+    <rect x="48" y="15" width="6" height="16.5" rx="3"/>
+    <rect x="77.5" y="15" width="6" height="16.5" rx="3"/>
+    <path d="M70 87V64.5a3.5 3.5 0 0 1 7 0V81a3.5 3.5 0 0 1 7 0a3.5 3.5 0 0 1 7 0a3.5 3.5 0 0 1 7 0V98q0 7.5-7.5 7.5H81q-5 0-9-3.5L58.5 88.5q-3-3.5-.5-7q3-3.2 6.5-.5Z"/>
+  </g>
+</svg>

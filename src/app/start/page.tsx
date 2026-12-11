@@ -15,7 +15,7 @@ export default function StartPage() {
   const [error, setError] = React.useState<unknown>(null);
 
   return (
-    <div className="flex min-h-screen flex-col bg-bg">
+    <div className="hero-bg flex min-h-screen flex-col">
       <header className="mx-auto flex h-14 w-full max-w-5xl items-center px-5">
         <Link href="/">
           <Logo />
@@ -23,7 +23,7 @@ export default function StartPage() {
       </header>
       <main className="mx-auto grid w-full max-w-5xl flex-1 items-center gap-10 px-5 pb-20 md:grid-cols-2">
         <div>
-          <h1 className="font-serif text-5xl leading-[1.05]">Start your workspace.</h1>
+          <h1 className="font-display text-5xl font-extrabold leading-[1.05] tracking-[-0.03em]">Start your workspace.</h1>
           <p className="mt-4 max-w-md text-[15px] leading-relaxed text-ink-3">
             Create a private workspace for your team’s meetings. Add your first transcript and MINUTA will extract decisions, commitments and tasks for you to review.
           </p>

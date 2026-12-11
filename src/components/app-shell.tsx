@@ -107,13 +107,13 @@ function ShellFrame({ me, children }: { me: Me; children: React.ReactNode }) {
   return (
     <UIContext.Provider value={ui}>
       <div className="flex min-h-screen bg-bg">
-        <aside className="sticky top-0 hidden h-screen w-[232px] shrink-0 flex-col border-r border-line bg-surface/60 lg:flex">
+        <aside className="sticky top-3 m-3 mr-0 hidden h-[calc(100vh-24px)] w-[236px] shrink-0 flex-col rounded-3xl border border-line bg-surface shadow-card lg:flex">
           <SidebarContent me={me} />
         </aside>
         {mobileNav && (
           <div className="fixed inset-0 z-40 lg:hidden">
             <div className="absolute inset-0 bg-black/30" onClick={() => setMobileNav(false)} />
-            <aside className="absolute inset-y-0 left-0 flex w-[260px] flex-col border-r border-line bg-surface shadow-pop animate-fade-in">
+            <aside className="absolute inset-y-2 left-2 flex w-[264px] flex-col rounded-3xl border border-line bg-surface shadow-pop animate-fade-in">
               <SidebarContent me={me} />
             </aside>
           </div>
@@ -134,12 +134,12 @@ function SidebarContent({ me }: { me: Me }) {
   const pathname = usePathname();
   return (
     <>
-      <div className="flex h-14 items-center px-4">
+      <div className="flex h-16 items-center px-5">
         <Link href="/app" aria-label="MINUTA overview">
           <Logo />
         </Link>
       </div>
-      <nav className="flex-1 space-y-0.5 px-2 py-2" aria-label="Main">
+      <nav className="scrollbar-thin flex-1 space-y-1 overflow-y-auto px-3 py-2" aria-label="Main">
         {NAV.map((item) => {
           const active = item.href === "/app" ? pathname === "/app" : pathname.startsWith(item.href);
           return (
@@ -147,11 +147,11 @@ function SidebarContent({ me }: { me: Me }) {
               key={item.href}
               href={item.href}
               className={cn(
-                "group flex h-8 items-center gap-2.5 rounded-md px-2.5 text-[13px] font-medium text-ink-3 transition-colors hover:bg-surface-2 hover:text-ink",
-                active && "bg-surface-2 text-ink",
+                "group flex h-9 items-center gap-2.5 rounded-xl px-3 text-[13px] font-medium text-ink-3 transition-colors hover:bg-surface-2 hover:text-ink",
+                active && "bg-accent-soft font-semibold text-accent-text hover:bg-accent-soft hover:text-accent-text",
               )}
             >
-              <item.icon className={cn("size-4 shrink-0", active ? "text-ink" : "text-ink-4 group-hover:text-ink-2")} />
+              <item.icon className={cn("size-4 shrink-0", active ? "text-accent-text" : "text-ink-4 group-hover:text-ink-2")} />
               {item.label}
               {item.href === "/app/commitments" && <OverdueCount />}
             </Link>
@@ -161,12 +161,14 @@ function SidebarContent({ me }: { me: Me }) {
       <div className="space-y-2 p-3">
         <Link
           href="/app/briefings/new"
-          className="flex items-center gap-2 rounded-lg border border-line bg-surface px-3 py-2.5 text-[13px] shadow-card transition-colors hover:border-line-strong"
+          className="clay flex items-center gap-2.5 rounded-2xl px-3.5 py-3 text-[13px] text-white transition-transform hover:-translate-y-0.5"
         >
-          <CalendarClock className="size-4 text-ink-3" />
+          <span className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-white/20">
+            <CalendarClock className="size-4" />
+          </span>
           <div className="min-w-0">
-            <div className="font-medium text-ink">Prepare a briefing</div>
-            <div className="truncate text-[11px] text-ink-4">Get ready for your next meeting</div>
+            <div className="font-semibold">Prepare a briefing</div>
+            <div className="truncate text-[11px] text-white/75">Get ready for your next meeting</div>
           </div>
         </Link>
         <div className="px-1 text-[10.5px] leading-relaxed text-ink-4">
@@ -181,13 +183,13 @@ function OverdueCount() {
   const { data } = useApi<{ deadlines: { kind: string }[] }>("/api/notifications");
   const n = data?.deadlines.filter((d) => d.kind === "overdue").length ?? 0;
   if (!n) return null;
-  return <span className="ml-auto rounded bg-bad-soft px-1.5 text-[10.5px] font-semibold tabular-nums text-bad">{n}</span>;
+  return <span className="ml-auto rounded-full bg-bad-soft px-1.5 text-[10.5px] font-semibold tabular-nums text-bad">{n}</span>;
 }
 
 function TopBar({ me, onMenu }: { me: Me; onMenu: () => void }) {
   const { openAssistant, openSearch } = useAppUI();
   return (
-    <header className="sticky top-0 z-30 flex h-14 items-center gap-2 border-b border-line bg-bg/85 px-3 backdrop-blur-md sm:px-5">
+    <header className="sticky top-0 z-30 flex h-16 items-center gap-2 bg-bg/80 px-3 backdrop-blur-md sm:px-5 lg:px-8">
       <Button variant="ghost" size="icon" className="lg:hidden" onClick={onMenu} aria-label="Open navigation">
         <Menu />
       </Button>
@@ -197,15 +199,15 @@ function TopBar({ me, onMenu }: { me: Me; onMenu: () => void }) {
       <WorkspaceSwitcher me={me} />
       <button
         onClick={openSearch}
-        className="ml-auto flex h-8 w-full max-w-[280px] items-center gap-2 rounded-md border border-line bg-surface px-2.5 text-[13px] text-ink-4 shadow-card transition-colors hover:border-line-strong max-sm:w-8 max-sm:justify-center max-sm:px-0"
+        className="ml-auto flex h-9 w-full max-w-[300px] items-center gap-2 rounded-full border border-line bg-surface px-3.5 text-[13px] text-ink-4 shadow-card transition-colors hover:border-line-strong max-sm:w-8 max-sm:justify-center max-sm:px-0"
         aria-label="Search"
       >
         <Search className="size-3.5 shrink-0" />
         <span className="flex-1 text-left max-sm:hidden">Search meetings, commitments…</span>
-        <kbd className="rounded border border-line px-1 font-mono text-[10px] max-sm:hidden">⌘K</kbd>
+        <kbd className="rounded-md border border-line px-1.5 font-mono text-[10px] max-sm:hidden">⌘K</kbd>
       </button>
       <Notifications />
-      <Button variant="accent" size="md" onClick={() => openAssistant()} className="max-sm:px-2">
+      <Button variant="primary" size="md" onClick={() => openAssistant()} className="h-9 max-sm:px-2.5">
         <Sparkles />
         <span className="max-sm:hidden">Ask MINUTA</span>
       </Button>
@@ -225,29 +227,29 @@ function WorkspaceSwitcher({ me }: { me: Me }) {
   return (
     <DropdownMenu.Root>
       <DropdownMenu.Trigger asChild>
-        <button className="flex h-8 min-w-0 items-center gap-2 rounded-md px-2 text-[13px] font-medium text-ink hover:bg-surface-2">
-          <span className="flex size-5 shrink-0 items-center justify-center rounded bg-ink text-[10px] font-bold text-bg">{me.workspace.name[0]?.toUpperCase()}</span>
+        <button className="flex h-9 min-w-0 items-center gap-2 rounded-full border border-line bg-surface pl-1.5 pr-3 text-[13px] font-semibold text-ink shadow-card hover:border-line-strong">
+          <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-accent text-[10.5px] font-bold text-accent-ink">{me.workspace.name[0]?.toUpperCase()}</span>
           <span className="max-w-[160px] truncate sm:max-w-[220px]">{me.workspace.name}</span>
           <ChevronsUpDown className="size-3.5 text-ink-4" />
         </button>
       </DropdownMenu.Trigger>
       <DropdownMenu.Portal>
-        <DropdownMenu.Content align="start" sideOffset={6} className="z-50 min-w-[240px] rounded-lg border border-line bg-surface p-1 shadow-pop animate-fade-in">
+        <DropdownMenu.Content align="start" sideOffset={6} className="z-50 min-w-[240px] rounded-2xl border border-line bg-surface p-1.5 shadow-pop animate-fade-in">
           <DropdownMenu.Label className="px-2 py-1.5 text-[11px] font-medium text-ink-4">Workspaces</DropdownMenu.Label>
           {me.workspaces.map((w) => (
             <DropdownMenu.Item
               key={w.id}
               onSelect={() => w.id !== me.workspace.id && switchTo(w.id)}
-              className="flex cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-[13px] outline-none data-[highlighted]:bg-surface-2"
+              className="flex cursor-pointer items-center gap-2 rounded-lg px-2 py-1.5 text-[13px] outline-none data-[highlighted]:bg-surface-2"
             >
-              <span className="flex size-5 items-center justify-center rounded bg-surface-3 text-[10px] font-bold">{w.name[0]?.toUpperCase()}</span>
+              <span className="flex size-5 items-center justify-center rounded-full bg-surface-3 text-[10px] font-bold">{w.name[0]?.toUpperCase()}</span>
               <span className="flex-1 truncate">{w.name}</span>
               {w.is_demo && <span className="text-[10px] text-ink-4">Demo</span>}
               {w.id === me.workspace.id && <Check className="size-3.5" />}
             </DropdownMenu.Item>
           ))}
           <DropdownMenu.Separator className="my-1 h-px bg-line" />
-          <DropdownMenu.Item asChild className="flex cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-[13px] outline-none data-[highlighted]:bg-surface-2">
+          <DropdownMenu.Item asChild className="flex cursor-pointer items-center gap-2 rounded-lg px-2 py-1.5 text-[13px] outline-none data-[highlighted]:bg-surface-2">
             <Link href="/start">
               <Plus className="size-3.5" /> New workspace
             </Link>
@@ -277,7 +279,7 @@ function Notifications() {
         </Button>
       </Popover.Trigger>
       <Popover.Portal>
-        <Popover.Content align="end" sideOffset={6} className="z-50 w-[340px] rounded-xl border border-line bg-surface shadow-pop animate-fade-in">
+        <Popover.Content align="end" sideOffset={6} className="z-50 w-[340px] rounded-2xl border border-line bg-surface shadow-pop animate-fade-in">
           <div className="border-b border-line px-4 py-3 text-[13px] font-semibold">Notifications</div>
           <div className="scrollbar-thin max-h-[420px] overflow-y-auto p-1.5">
             {!data || count + data.activity.length === 0 ? (
@@ -333,27 +335,27 @@ function ProfileMenu({ me }: { me: Me }) {
     <DropdownMenu.Root>
       <DropdownMenu.Trigger asChild>
         <button className="rounded-full outline-none focus-visible:ring-2 focus-visible:ring-accent-line" aria-label="Profile menu">
-          <Avatar name={me.user.display_name} color="#52525b" size={26} />
+          <Avatar name={me.user.display_name} color="#5c0498" size={30} />
         </button>
       </DropdownMenu.Trigger>
       <DropdownMenu.Portal>
-        <DropdownMenu.Content align="end" sideOffset={6} className="z-50 min-w-[220px] rounded-lg border border-line bg-surface p-1 shadow-pop animate-fade-in">
+        <DropdownMenu.Content align="end" sideOffset={6} className="z-50 min-w-[220px] rounded-2xl border border-line bg-surface p-1.5 shadow-pop animate-fade-in">
           <div className="px-2 py-2">
             <div className="text-[13px] font-medium">{me.user.display_name}</div>
             <div className="text-xs text-ink-4">Guest session · {me.workspace.role}</div>
           </div>
           <DropdownMenu.Separator className="my-1 h-px bg-line" />
-          <DropdownMenu.Item asChild className="flex cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-[13px] outline-none data-[highlighted]:bg-surface-2">
+          <DropdownMenu.Item asChild className="flex cursor-pointer items-center gap-2 rounded-lg px-2 py-1.5 text-[13px] outline-none data-[highlighted]:bg-surface-2">
             <Link href="/app/settings">
               <Settings className="size-3.5" /> Settings
             </Link>
           </DropdownMenu.Item>
-          <DropdownMenu.Item asChild className="flex cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-[13px] outline-none data-[highlighted]:bg-surface-2">
+          <DropdownMenu.Item asChild className="flex cursor-pointer items-center gap-2 rounded-lg px-2 py-1.5 text-[13px] outline-none data-[highlighted]:bg-surface-2">
             <Link href="/app/settings#people">
               <Users className="size-3.5" /> People & projects
             </Link>
           </DropdownMenu.Item>
-          <DropdownMenu.Item asChild className="flex cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-[13px] outline-none data-[highlighted]:bg-surface-2">
+          <DropdownMenu.Item asChild className="flex cursor-pointer items-center gap-2 rounded-lg px-2 py-1.5 text-[13px] outline-none data-[highlighted]:bg-surface-2">
             <Link href="/">
               <LogOut className="size-3.5" /> Back to website
             </Link>
@@ -371,8 +373,8 @@ function DemoBanner() {
   const router = useRouter();
   if (hidden) return null;
   return (
-    <div className="flex items-center gap-3 border-b border-line bg-accent-soft/60 px-4 py-2 text-xs text-ink-2 sm:px-6 lg:px-8">
-      <span className="rounded bg-accent px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-accent-ink">Demo</span>
+    <div className="mx-3 flex items-center gap-3 rounded-2xl border border-accent-line/20 bg-accent-soft/70 px-4 py-2 text-xs text-ink-2 sm:mx-5 lg:mx-8">
+      <span className="rounded-full bg-accent px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-accent-ink">Demo</span>
       <span className="min-w-0 flex-1">
         Sample workspace “Acme Studio” — a private copy for you. Meetings marked <b>Sample</b> are sample data; everything you add is analysed live and saved.
       </span>
@@ -405,7 +407,7 @@ function DemoBanner() {
 function ShellSkeleton() {
   return (
     <div className="flex min-h-screen">
-      <div className="hidden w-[232px] border-r border-line lg:block" />
+      <div className="m-3 hidden w-[236px] rounded-3xl border border-line bg-surface lg:block" />
       <div className="flex-1 p-8">
         <div className="skeleton mb-4 h-6 w-48" />
         <div className="skeleton h-40 w-full" />
@@ -419,9 +421,9 @@ function NoWorkspace() {
     <div className="flex min-h-screen items-center justify-center bg-bg p-6">
       <Card className="w-full max-w-md p-8 text-center">
         <div className="flex justify-center">
-          <LogoMark size={36} />
+          <LogoMark size={44} />
         </div>
-        <h1 className="mt-5 font-serif text-3xl">Welcome to MINUTA</h1>
+        <h1 className="mt-5 font-display text-3xl font-extrabold tracking-tight">Welcome to MINUTA</h1>
         <p className="mt-2 text-[13px] text-ink-3">Open the sample workspace to explore, or start your own. No sign-up needed.</p>
         <div className="mt-6 flex flex-col gap-2">
           <DemoButton variant="primary" size="lg" className="w-full">Explore the demo</DemoButton>

@@ -145,7 +145,7 @@ function Meeting() {
           )}
         </div>
         <div className="mt-2 flex flex-wrap items-start justify-between gap-4">
-          <h1 className="font-serif text-[34px] leading-tight tracking-tight">{m.title}</h1>
+          <h1 className="font-display text-[30px] font-extrabold leading-tight tracking-[-0.02em]">{m.title}</h1>
           <div className="flex items-center gap-2">
             <Button variant="secondary" size="sm" onClick={() => openAssistant(`What did we decide and commit to in "${m.title}"?`)}>
               <Sparkles /> Ask about this meeting

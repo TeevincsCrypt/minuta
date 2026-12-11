@@ -3,27 +3,30 @@
 
 /*
  * MINUTA design tokens.
- * Neutral "paper and ink" surfaces with a single accent: a highlighter yellow used to mark what was
- * promised. Status colors (good / warning / critical) are reserved and always paired with a label.
+ * Soft lavender surfaces with one brand color: the deep purple of the MINUTA logo (#5c0498).
+ * Promises are marked with a soft purple highlight. Status colors (good / warning / critical) are
+ * reserved and always paired with a label.
  */
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
 :root {
   color-scheme: light;
-  --bg: #f7f7f4;
+  --brand: #5c0498;
+  --bg: #f9f6fd;
   --surface: #ffffff;
-  --surface-2: #f2f2ee;
-  --surface-3: #e9e9e4;
-  --border: #e4e4de;
-  --border-strong: #d3d3cc;
-  --ink: #111113;
-  --ink-2: #4a4a50;
-  --ink-3: #7a7a80;
-  --ink-4: #a5a5aa;
-  --accent: #ffd60a;
-  --accent-ink: #1a1600;
-  --accent-soft: #fff6c2;
-  --accent-line: #e7bf00;
+  --surface-2: #f4eefb;
+  --surface-3: #eae1f5;
+  --border: #ebe3f4;
+  --border-strong: #d9cbe9;
+  --ink: #1d1530;
+  --ink-2: #4b4360;
+  --ink-3: #776f8a;
+  --ink-4: #a49cb3;
+  --accent: #5c0498;
+  --accent-ink: #ffffff;
+  --accent-soft: #f0e3fb;
+  --accent-line: #8a3fd0;
+  --accent-text: #5c0498;
   --good: #18794e;
   --good-soft: #e6f4ec;
   --warn: #b45309;
@@ -35,27 +38,31 @@
   --series-1: #257de0;
   --series-2: #00b894;
   --series-3: #f47230;
-  --grid: #ececE7;
-  --shadow: 0 1px 2px rgb(17 17 19 / 0.04), 0 1px 1px rgb(17 17 19 / 0.03);
-  --shadow-lg: 0 12px 32px -12px rgb(17 17 19 / 0.18), 0 2px 6px rgb(17 17 19 / 0.06);
+  --grid: #eee8f5;
+  --shadow: 0 1px 2px rgb(60 20 110 / 0.05), 0 1px 1px rgb(60 20 110 / 0.03);
+  --shadow-lg: 0 18px 40px -16px rgb(60 20 110 / 0.25), 0 2px 8px rgb(60 20 110 / 0.06);
+  --hero-from: #fbf5ff;
+  --hero-to: #efe2fb;
 }
 
 [data-theme="dark"] {
   color-scheme: dark;
-  --bg: #0b0b0d;
-  --surface: #131316;
-  --surface-2: #1a1a1e;
-  --surface-3: #232328;
-  --border: #25252b;
-  --border-strong: #34343b;
-  --ink: #f2f2f0;
-  --ink-2: #b9b9bf;
-  --ink-3: #85858c;
-  --ink-4: #5c5c63;
-  --accent: #ffd60a;
-  --accent-ink: #1a1600;
-  --accent-soft: #3a3307;
-  --accent-line: #ffd60a;
+  --brand: #5c0498;
+  --bg: #0e0a15;
+  --surface: #16111e;
+  --surface-2: #1e1728;
+  --surface-3: #2a2136;
+  --border: #2a2136;
+  --border-strong: #3b2f4b;
+  --ink: #f4effa;
+  --ink-2: #c4bbd2;
+  --ink-3: #8f86a0;
+  --ink-4: #635a73;
+  --accent: #7a1fc4;
+  --accent-ink: #ffffff;
+  --accent-soft: #2c1742;
+  --accent-line: #b57cf0;
+  --accent-text: #c99bf5;
   --good: #4cc38a;
   --good-soft: #10261b;
   --warn: #f5a524;
@@ -67,9 +74,11 @@
   --series-1: #338ced;
   --series-2: #00a888;
   --series-3: #e76624;
-  --grid: #222227;
+  --grid: #241c2e;
   --shadow: 0 1px 2px rgb(0 0 0 / 0.4);
-  --shadow-lg: 0 16px 40px -12px rgb(0 0 0 / 0.6), 0 2px 6px rgb(0 0 0 / 0.4);
+  --shadow-lg: 0 18px 44px -14px rgb(0 0 0 / 0.65), 0 2px 6px rgb(0 0 0 / 0.4);
+  --hero-from: #17101f;
+  --hero-to: #251538;
 }
 
 @theme inline {
@@ -87,6 +96,8 @@
   --color-accent-ink: var(--accent-ink);
   --color-accent-soft: var(--accent-soft);
   --color-accent-line: var(--accent-line);
+  --color-accent-text: var(--accent-text);
+  --color-brand: var(--brand);
   --color-good: var(--good);
   --color-good-soft: var(--good-soft);
   --color-warn: var(--warn);
@@ -97,7 +108,7 @@
   --color-info-soft: var(--info-soft);
   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
-  --font-serif: var(--font-instrument-serif), ui-serif, Georgia, serif;
+  --font-display: var(--font-jakarta), var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
   --shadow-card: var(--shadow);
   --shadow-pop: var(--shadow-lg);
 }
@@ -190,4 +201,57 @@ body {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+/* Landing page: soft "clay" objects that float gently in the hero. */
+@keyframes float-y {
+  0%, 100% { transform: translateY(0) rotate(var(--r, 0deg)); }
+  50% { transform: translateY(-10px) rotate(var(--r, 0deg)); }
+}
+.float-slow { animation: float-y 7s ease-in-out infinite; }
+.float-med { animation: float-y 5.5s ease-in-out infinite; animation-delay: -2s; }
+.float-fast { animation: float-y 4.5s ease-in-out infinite; animation-delay: -1s; }
+
+.clay {
+  background:
+    radial-gradient(120% 90% at 28% 18%, rgb(255 255 255 / 0.55), transparent 42%),
+    radial-gradient(90% 90% at 80% 95%, rgb(40 0 80 / 0.35), transparent 60%),
+    linear-gradient(150deg, #9b4ae0 0%, #6d10b5 45%, #4a027d 100%);
+  box-shadow:
+    inset 0 -10px 22px rgb(30 0 60 / 0.35),
+    inset 0 8px 16px rgb(255 255 255 / 0.25),
+    0 30px 60px -20px rgb(74 2 125 / 0.55);
+}
+.clay-soft {
+  background:
+    radial-gradient(120% 90% at 28% 18%, rgb(255 255 255 / 0.85), transparent 45%),
+    linear-gradient(150deg, #f3e6ff 0%, #dcc0f7 60%, #c49ef0 100%);
+  box-shadow:
+    inset 0 -6px 14px rgb(92 4 152 / 0.18),
+    inset 0 6px 12px rgb(255 255 255 / 0.6),
+    0 24px 40px -18px rgb(92 4 152 / 0.45);
+}
+[data-theme="dark"] .clay-soft {
+  background:
+    radial-gradient(120% 90% at 28% 18%, rgb(255 255 255 / 0.25), transparent 45%),
+    linear-gradient(150deg, #4b2a6e 0%, #3a1d59 60%, #2a1342 100%);
+}
+
+.hero-bg {
+  background:
+    radial-gradient(60% 50% at 85% 80%, rgb(155 74 224 / 0.22), transparent 70%),
+    radial-gradient(50% 45% at 10% 20%, rgb(255 255 255 / 0.9), transparent 70%),
+    linear-gradient(170deg, var(--hero-from), var(--hero-to));
+}
+[data-theme="dark"] .hero-bg {
+  background:
+    radial-gradient(60% 50% at 85% 80%, rgb(155 74 224 / 0.25), transparent 70%),
+    linear-gradient(170deg, var(--hero-from), var(--hero-to));
+}
+
+/* Dashed underline used to call out the captured words in a promise. */
+.promise-underline {
+  text-decoration: underline dashed var(--accent-line);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 6px;
 }

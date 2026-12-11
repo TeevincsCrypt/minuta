@@ -131,11 +131,11 @@ function BriefingCard({ data, onRefresh }: { data: DashboardData; onRefresh: () 
             {briefing && <span className="text-ink-4">· generated {timeAgo(briefing.generated_at)}</span>}
           </div>
           {briefing ? (
-            <p className="mt-3 font-serif text-[23px] leading-[1.35] text-ink sm:text-[26px]">
+            <p className="mt-3 font-display text-[20px] font-bold leading-[1.4] tracking-[-0.01em] text-ink sm:text-[22px]">
               {briefing.greeting} {briefing.briefing}
             </p>
           ) : (
-            <p className="mt-3 font-serif text-[23px] leading-[1.35] text-ink sm:text-[26px]">{deterministicSummary(data)}</p>
+            <p className="mt-3 font-display text-[20px] font-bold leading-[1.4] tracking-[-0.01em] text-ink sm:text-[22px]">{deterministicSummary(data)}</p>
           )}
           <div className="mt-4 flex flex-wrap items-center gap-3">
             <Button variant={briefing && !stale ? "secondary" : "accent"} size="sm" onClick={generate} loading={loading}>
@@ -219,24 +219,24 @@ function StatsRow({ stats }: { stats: DashboardData["stats"] }) {
     { label: "Overdue", value: stats.overdue_commitments, href: "/app/commitments?status=overdue", alert: stats.overdue_commitments > 0 },
   ];
   return (
-    <div className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-line bg-line shadow-card sm:grid-cols-3 lg:grid-cols-6">
+    <div className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-line bg-line shadow-card sm:grid-cols-3 lg:grid-cols-6">
       {tiles.map((t) => (
         <Link key={t.label} href={t.href} className="group bg-surface p-4 transition-colors hover:bg-surface-2/60">
           <div className="flex items-center gap-1.5 text-xs text-ink-3">
             {t.alert && <AlertTriangle className="size-3 text-bad" />}
             {t.label}
           </div>
-          <div className={cn("mt-1.5 text-[26px] font-semibold tabular-nums tracking-tight", t.alert && "text-bad")}>{t.value}</div>
+          <div className={cn("mt-1.5 font-display text-[28px] font-extrabold tabular-nums tracking-tight", t.alert && "text-bad")}>{t.value}</div>
         </Link>
       ))}
       <Link href="/app/reports" className="col-span-2 bg-surface p-4 transition-colors hover:bg-surface-2/60 sm:col-span-1" title="Share of commitments that came due (or were closed) and were fulfilled">
         <div className="text-xs text-ink-3">Follow-through</div>
-        <div className="mt-1.5 flex items-baseline gap-1 text-[26px] font-semibold tabular-nums tracking-tight">
+        <div className="mt-1.5 flex items-baseline gap-1 font-display text-[28px] font-extrabold tabular-nums tracking-tight text-accent-text">
           {stats.follow_through_score ?? "—"}
           {stats.follow_through_score !== null && <span className="text-sm font-medium text-ink-3">%</span>}
         </div>
-        <div className="mt-2 h-1 overflow-hidden rounded-full bg-surface-3">
-          <div className="h-full rounded-full bg-ink" style={{ width: `${stats.follow_through_score ?? 0}%` }} />
+        <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-surface-3">
+          <div className="h-full rounded-full bg-accent" style={{ width: `${stats.follow_through_score ?? 0}%` }} />
         </div>
       </Link>
     </div>

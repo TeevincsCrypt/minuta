@@ -81,7 +81,7 @@ export function AssistantChat({ state, compact }: { state: ReturnType<typeof use
             <div className="flex size-10 items-center justify-center rounded-xl bg-accent text-accent-ink">
               <BrainCircuit className="size-5" />
             </div>
-            <h3 className="mt-4 font-serif text-2xl">Ask your meeting memory</h3>
+            <h3 className="mt-4 font-display text-2xl font-extrabold tracking-tight">Ask your meeting memory</h3>
             <p className="mt-1 text-[13px] text-ink-3">Answers come only from meetings, decisions and commitments stored in this workspace, with sources you can open.</p>
             <div className="mt-5 grid gap-2">
               {SUGGESTED_QUESTIONS.map((q) => (
@@ -210,7 +210,7 @@ function AnswerBlock({ message }: { message: AssistantMessage }) {
 
 function Citation({ source }: { source: Source }) {
   const inspector = useInspector();
-  const cls = "mx-0.5 inline-flex h-[18px] -translate-y-px items-center rounded bg-accent-soft px-1 align-middle font-mono text-[10px] font-semibold text-ink hover:bg-accent";
+  const cls = "mx-0.5 inline-flex h-[18px] -translate-y-px items-center rounded bg-accent-soft px-1 align-middle font-mono text-[10px] font-semibold text-accent-text hover:bg-accent hover:text-accent-ink";
   if (source.type === "commitment" || source.type === "decision") {
     return (
       <button className={cls} title={source.title} onClick={() => inspector.open(source.type as "commitment" | "decision", source.id)}>

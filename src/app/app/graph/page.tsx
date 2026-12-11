@@ -250,7 +250,7 @@ function Graph() {
               ))}
             </Select>
             <label className="flex h-9 cursor-pointer items-center gap-2 rounded-lg border border-line bg-surface px-3 text-[13px]">
-              <input type="checkbox" checked={showDone} onChange={(e) => setShowDone(e.target.checked)} className="accent-[var(--ink)]" />
+              <input type="checkbox" checked={showDone} onChange={(e) => setShowDone(e.target.checked)} className="accent-[var(--accent)]" />
               Show all fulfilled
             </label>
           </div>

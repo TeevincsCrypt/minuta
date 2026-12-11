@@ -79,7 +79,7 @@ export function BriefingView({ b }: { b: MeetingBriefing }) {
           <div className="flex items-center gap-2 text-xs text-ink-3">
             <CalendarClock className="size-3.5" /> Briefing · prepared {formatDateTime(b.generated_at)}
           </div>
-          <h1 className="mt-2 font-serif text-[32px] leading-tight">{b.title}</h1>
+          <h1 className="mt-2 font-display text-[30px] font-extrabold leading-tight tracking-[-0.02em]">{b.title}</h1>
           <p className="mt-3 max-w-2xl text-[15px] leading-relaxed text-ink-2">{b.headline}</p>
           <AINote className="mt-3">Prepared via Netlify AI Gateway ({b.model}) from your recorded meetings only. Chips link to the source records.</AINote>
         </div>
