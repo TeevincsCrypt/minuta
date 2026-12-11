@@ -15,6 +15,8 @@ import {
   Gavel,
   LayoutDashboard,
   ListChecks,
+  Home,
+  LogIn,
   LogOut,
   Menu,
   Network,
@@ -23,6 +25,7 @@ import {
   Search,
   Settings,
   Sparkles,
+  UserPlus,
   Users,
   Video,
   X,
@@ -30,6 +33,7 @@ import {
 import { DemoButton, Logo, LogoMark } from "./brand";
 import { ThemeToggle } from "./theme-toggle";
 import { Avatar, Button, Card, ToastProvider, useToast } from "./ui";
+import { mutate as clearCache } from "swr";
 import { api, refreshAll, useApi } from "@/lib/client";
 import { cn, formatDate, timeAgo } from "@/lib/utils";
 import { InspectorProvider, useInspector } from "./inspector";
@@ -37,7 +41,7 @@ import { AssistantSheet } from "./assistant";
 import { CommandPalette } from "./command-palette";
 
 type Me = {
-  user: { id: string; display_name: string };
+  user: { id: string; display_name: string; email: string | null; is_guest: boolean };
   workspace: { id: string; name: string; is_demo: boolean; role: string };
   workspaces: { id: string; name: string; is_demo: boolean }[];
   capabilities: { ai: boolean; transcription: boolean };
@@ -120,7 +124,7 @@ function ShellFrame({ me, children }: { me: Me; children: React.ReactNode }) {
         )}
         <div className="flex min-w-0 flex-1 flex-col">
           <TopBar me={me} onMenu={() => setMobileNav(true)} />
-          {me.workspace.is_demo && <DemoBanner />}
+          {me.workspace.is_demo && <DemoBanner me={me} />}
           <main className="mx-auto w-full max-w-[1240px] flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">{children}</main>
         </div>
       </div>
@@ -250,8 +254,8 @@ function WorkspaceSwitcher({ me }: { me: Me }) {
           ))}
           <DropdownMenu.Separator className="my-1 h-px bg-line" />
           <DropdownMenu.Item asChild className="flex cursor-pointer items-center gap-2 rounded-lg px-2 py-1.5 text-[13px] outline-none data-[highlighted]:bg-surface-2">
-            <Link href="/start">
-              <Plus className="size-3.5" /> New workspace
+            <Link href={me.user.is_guest ? "/signup" : "/start"}>
+              <Plus className="size-3.5" /> {me.user.is_guest ? "Create an account" : "New workspace"}
             </Link>
           </DropdownMenu.Item>
         </DropdownMenu.Content>
@@ -330,7 +334,19 @@ function Notifications() {
   );
 }
 
+/** Ends the session, drops every cached API response and returns to the website. */
+function useLogout() {
+  const router = useRouter();
+  return async () => {
+    await api("/api/auth/logout", { method: "POST" }).catch(() => {});
+    await clearCache(() => true, undefined, { revalidate: false });
+    router.push("/");
+    router.refresh();
+  };
+}
+
 function ProfileMenu({ me }: { me: Me }) {
+  const logout = useLogout();
   return (
     <DropdownMenu.Root>
       <DropdownMenu.Trigger asChild>
@@ -342,7 +358,7 @@ function ProfileMenu({ me }: { me: Me }) {
         <DropdownMenu.Content align="end" sideOffset={6} className="z-50 min-w-[220px] rounded-2xl border border-line bg-surface p-1.5 shadow-pop animate-fade-in">
           <div className="px-2 py-2">
             <div className="text-[13px] font-medium">{me.user.display_name}</div>
-            <div className="text-xs text-ink-4">Guest session · {me.workspace.role}</div>
+            <div className="truncate text-xs text-ink-4">{me.user.is_guest ? "Guest · demo session" : me.user.email}</div>
           </div>
           <DropdownMenu.Separator className="my-1 h-px bg-line" />
           <DropdownMenu.Item asChild className="flex cursor-pointer items-center gap-2 rounded-lg px-2 py-1.5 text-[13px] outline-none data-[highlighted]:bg-surface-2">
@@ -357,16 +373,38 @@ function ProfileMenu({ me }: { me: Me }) {
           </DropdownMenu.Item>
           <DropdownMenu.Item asChild className="flex cursor-pointer items-center gap-2 rounded-lg px-2 py-1.5 text-[13px] outline-none data-[highlighted]:bg-surface-2">
             <Link href="/">
-              <LogOut className="size-3.5" /> Back to website
+              <Home className="size-3.5" /> Back to website
             </Link>
           </DropdownMenu.Item>
+          <DropdownMenu.Separator className="my-1 h-px bg-line" />
+          {me.user.is_guest ? (
+            <>
+              <DropdownMenu.Item asChild className="flex cursor-pointer items-center gap-2 rounded-lg px-2 py-1.5 text-[13px] font-medium text-accent-text outline-none data-[highlighted]:bg-accent-soft">
+                <Link href="/signup">
+                  <UserPlus className="size-3.5" /> Create an account
+                </Link>
+              </DropdownMenu.Item>
+              <DropdownMenu.Item asChild className="flex cursor-pointer items-center gap-2 rounded-lg px-2 py-1.5 text-[13px] outline-none data-[highlighted]:bg-surface-2">
+                <Link href="/login">
+                  <LogIn className="size-3.5" /> Log in
+                </Link>
+              </DropdownMenu.Item>
+            </>
+          ) : (
+            <DropdownMenu.Item
+              onSelect={() => void logout()}
+              className="flex cursor-pointer items-center gap-2 rounded-lg px-2 py-1.5 text-[13px] outline-none data-[highlighted]:bg-surface-2"
+            >
+              <LogOut className="size-3.5" /> Log out
+            </DropdownMenu.Item>
+          )}
         </DropdownMenu.Content>
       </DropdownMenu.Portal>
     </DropdownMenu.Root>
   );
 }
 
-function DemoBanner() {
+function DemoBanner({ me }: { me: Me }) {
   const [hidden, setHidden] = React.useState(false);
   const [resetting, setResetting] = React.useState(false);
   const toast = useToast();
@@ -377,6 +415,15 @@ function DemoBanner() {
       <span className="rounded-full bg-accent px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-accent-ink">Demo</span>
       <span className="min-w-0 flex-1">
         Sample workspace “Acme Studio” — a private copy for you. Meetings marked <b>Sample</b> are sample data; everything you add is analysed live and saved.
+        {me.user.is_guest && (
+          <>
+            {" "}
+            <Link href="/signup" className="font-semibold text-accent-text hover:underline">
+              Create an account
+            </Link>{" "}
+            to keep it and start your own workspace.
+          </>
+        )}
       </span>
       <button
         className="hidden items-center gap-1 font-medium text-ink hover:underline sm:inline-flex"
@@ -417,19 +464,40 @@ function ShellSkeleton() {
 }
 
 function NoWorkspace() {
+  // /api/workspaces answers without a workspace, so a signed-in account with none can be told apart from a visitor.
+  const { data } = useApi<{ user: { is_guest: boolean; display_name: string } | null }>("/api/workspaces");
+  const account = data?.user && !data.user.is_guest ? data.user : null;
+  const logout = useLogout();
   return (
-    <div className="flex min-h-screen items-center justify-center bg-bg p-6">
-      <Card className="w-full max-w-md p-8 text-center">
+    <div className="hero-bg flex min-h-screen items-center justify-center p-6">
+      <Card className="w-full max-w-md rounded-[28px] p-8 text-center shadow-pop">
         <div className="flex justify-center">
           <LogoMark size={44} />
         </div>
-        <h1 className="mt-5 font-display text-3xl font-extrabold tracking-tight">Welcome to MINUTA</h1>
-        <p className="mt-2 text-[13px] text-ink-3">Open the sample workspace to explore, or start your own. No sign-up needed.</p>
+        <h1 className="mt-5 font-display text-3xl font-extrabold tracking-tight">{account ? `Welcome back, ${account.display_name.split(" ")[0]}` : "Welcome to MINUTA"}</h1>
+        <p className="mt-2 text-[13px] text-ink-3">
+          {account ? "You don’t have a workspace yet. Create one, or open the sample workspace to explore." : "Open the sample workspace to explore (no account needed), or sign in to your own."}
+        </p>
         <div className="mt-6 flex flex-col gap-2">
-          <DemoButton variant="primary" size="lg" className="w-full">Explore the demo</DemoButton>
-          <Button asChild size="lg">
-            <Link href="/start">Create a workspace</Link>
-          </Button>
+          {account ? (
+            <>
+              <Button asChild variant="primary" size="lg">
+                <Link href="/start">Create a workspace</Link>
+              </Button>
+              <DemoButton size="lg" className="w-full">Explore the demo</DemoButton>
+              <Button variant="ghost" size="lg" onClick={() => void logout()}>Log out</Button>
+            </>
+          ) : (
+            <>
+              <DemoButton variant="primary" size="lg" className="w-full">Explore the demo</DemoButton>
+              <Button asChild size="lg">
+                <Link href="/login">Log in</Link>
+              </Button>
+              <Link href="/signup" className="mt-1 text-[13px] font-semibold text-accent-text hover:underline">
+                Create an account
+              </Link>
+            </>
+          )}
         </div>
       </Card>
     </div>

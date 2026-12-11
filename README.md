@@ -22,7 +22,7 @@ Built for **Netlify Unwrapped 2026 · Week 2: Work Tools**.
    - **Add a new meeting** → *Load sample follow-up* → *Save & analyse*. MINUTA links the new conversation to earlier promises: the landing page is marked done, the CRM deadline moves a second time, and the Northwind prototype gets a new date.
    - prepare a briefing for the next meeting.
 
-**Test credentials.** None needed. Access is cookie-based, so each visitor gets an isolated workspace. To start fresh, use **Settings → Reset demo data**. To create an empty workspace of your own, use **Start with MINUTA**.
+**Test credentials.** None needed for the demo: each visitor gets an isolated sample workspace, and **Settings → Reset demo data** starts it fresh. To try accounts, click **Sign up** (any email and an 8+ character password) or use the test account given in the submission form. Signing up while exploring the demo keeps the demo in your new account.
 
 ---
 
@@ -60,9 +60,10 @@ Built for **Netlify Unwrapped 2026 · Week 2: Work Tools**.
 ## Privacy & security
 
 - AI calls and DB access happen only in server routes. API keys come from AI Gateway at runtime and are never sent to the client.
+- Accounts use email + password. Passwords are hashed with scrypt and a per-user salt; sign-up and login are rate-limited per email and IP (stored in the database, so limits hold across serverless instances). The session token is rotated on sign-up and login. The demo stays open to everyone as a guest session; creating your own workspace requires an account.
 - Every request resolves the session (only a sha256 of the token is stored) and verifies workspace membership. Every query is scoped by `workspace_id`, and ids from request bodies are checked against the workspace.
 - Every input is validated with zod. Transcripts are never written to logs.
-- Deletion: a meeting (cascades to everything extracted from it), conversations, briefings, people, or the whole workspace (type-to-confirm). Unused demo workspaces are purged after 30 days.
+- Deletion: a meeting (cascades to everything extracted from it), conversations, briefings, people, the whole workspace (type-to-confirm), or your account with every workspace you own (password-confirmed). Unused demo workspaces are purged after 30 days.
 - AI output is saved only after the user approves it. Insights are labelled as observations from recorded data, not verified facts.
 
 ## Run locally

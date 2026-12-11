@@ -1,7 +1,9 @@
 "use client";
 import * as React from "react";
 import { useRouter } from "next/navigation";
-import { CheckCircle2, Compass, Database, RotateCcw, ShieldCheck, Sparkles, Trash2, XCircle } from "lucide-react";
+import Link from "next/link";
+import { CheckCircle2, Compass, Database, LogOut, RotateCcw, ShieldCheck, Sparkles, Trash2, UserRound, XCircle } from "lucide-react";
+import { mutate as clearCache } from "swr";
 import { Avatar, Button, Card, CardHeader, ErrorNote, Input, Label, Modal, PageHeader, useToast } from "@/components/ui";
 import { useWorkspace } from "@/components/app-shell";
 import { api, refreshAll, useApi } from "@/lib/client";
@@ -195,7 +197,7 @@ function Settings({ me }: { me: Me }) {
               <strong>Review first.</strong> AI output is saved only after you approve it. Insights and patterns are labelled as observations from recorded meeting data. MINUTA does not independently verify whether work was done.
             </p>
             <p>
-              <strong>Deletion.</strong> Delete any meeting (with everything extracted from it), any conversation, or the whole workspace below. Deletion is permanent. Unused demo workspaces are removed automatically after 30 days.
+              <strong>Deletion.</strong> Delete any meeting (with everything extracted from it), any conversation, the whole workspace, or your whole account below. Deletion is permanent. Unused demo workspaces are removed automatically after 30 days.
             </p>
           </div>
         </Card>
@@ -220,6 +222,8 @@ function Settings({ me }: { me: Me }) {
             </div>
           </Card>
         )}
+
+        <AccountCard me={me} />
 
         <Card className="border-bad/30">
           <CardHeader title="Delete workspace" />
@@ -256,6 +260,86 @@ function Settings({ me }: { me: Me }) {
         {deleteError ? <ErrorNote className="mt-2" error={deleteError} /> : null}
       </Modal>
     </div>
+  );
+}
+
+function AccountCard({ me }: { me: Me }) {
+  const router = useRouter();
+  const [open, setOpen] = React.useState(false);
+  const [password, setPassword] = React.useState("");
+  const [busy, setBusy] = React.useState(false);
+  const [error, setError] = React.useState<unknown>(null);
+
+  const leave = async (request: () => Promise<unknown>) => {
+    setBusy(true);
+    setError(null);
+    try {
+      await request();
+      await clearCache(() => true, undefined, { revalidate: false });
+      router.push("/");
+      router.refresh();
+    } catch (err) {
+      setError(err);
+      setBusy(false);
+    }
+  };
+
+  if (me.user.is_guest) {
+    return (
+      <Card>
+        <CardHeader title="Account" icon={<UserRound />} />
+        <div className="flex flex-wrap items-center gap-3 border-t border-line p-4">
+          <p className="flex-1 text-[13px] text-ink-3">You’re exploring as a guest. Create an account to keep this workspace and start your own, or log in to an existing one.</p>
+          <Button asChild variant="secondary">
+            <Link href="/login">Log in</Link>
+          </Button>
+          <Button asChild variant="primary">
+            <Link href="/signup">Create an account</Link>
+          </Button>
+        </div>
+      </Card>
+    );
+  }
+
+  return (
+    <Card>
+      <CardHeader title="Account" icon={<UserRound />} />
+      <div className="flex flex-wrap items-center gap-3 border-t border-line p-4">
+        <div className="flex-1 text-[13px]">
+          <div className="font-medium text-ink">{me.user.display_name}</div>
+          <div className="text-ink-3">{me.user.email}</div>
+        </div>
+        <Button variant="secondary" onClick={() => leave(() => api("/api/auth/logout", { method: "POST" }))} disabled={busy}>
+          <LogOut /> Log out
+        </Button>
+        <Button variant="danger" onClick={() => setOpen(true)}>
+          <Trash2 /> Delete account
+        </Button>
+      </div>
+      <Modal
+        open={open}
+        onOpenChange={(o) => {
+          setOpen(o);
+          setPassword("");
+          setError(null);
+        }}
+        title="Delete your account permanently?"
+        description="This deletes your account and every workspace you own, with all meetings, transcripts, commitments, tasks and AI output. Enter your password to confirm."
+        footer={
+          <>
+            <Button variant="ghost" onClick={() => setOpen(false)}>
+              Cancel
+            </Button>
+            <Button variant="danger" loading={busy} disabled={!password} onClick={() => leave(() => api("/api/auth/account", { method: "DELETE", json: { password } }))}>
+              Delete account
+            </Button>
+          </>
+        }
+      >
+        <Input type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Password" aria-label="Password" />
+        {error ? <ErrorNote className="mt-2" error={error} /> : null}
+      </Modal>
+    </Card>
   );
 }
 

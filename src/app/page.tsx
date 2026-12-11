@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import { DemoButton, Logo, LogoMark } from "@/components/brand";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { getSessionUser } from "@/lib/server/session";
 
 const NAV = [
   { href: "#how", label: "How it works" },
@@ -26,10 +27,13 @@ const NAV = [
   { href: "#privacy", label: "Privacy" },
 ];
 
-export default function Landing() {
+/** The landing page adapts its links to whether this browser is signed in to an account. */
+export default async function Landing() {
+  const user = await getSessionUser();
+  const account = user && !user.is_guest;
   return (
     <div className="min-h-screen bg-bg text-ink">
-      <Hero />
+      <Hero account={!!account} />
 
       {/* Positioning */}
       <section className="mx-auto max-w-6xl px-5 py-24">
@@ -216,11 +220,11 @@ export default function Landing() {
             <DemoButton size="lg" variant="secondary" withArrow className="border-0 bg-white text-[#5c0498] hover:bg-white/90">
               Explore the demo
             </DemoButton>
-            <Link href="/start" className="inline-flex h-11 items-center gap-1.5 rounded-full bg-white/15 px-5 text-sm font-semibold text-white ring-1 ring-inset ring-white/30 hover:bg-white/25">
-              Start your workspace
+            <Link href={account ? "/app" : "/signup"} className="inline-flex h-11 items-center gap-1.5 rounded-full bg-white/15 px-5 text-sm font-semibold text-white ring-1 ring-inset ring-white/30 hover:bg-white/25">
+              {account ? "Open your workspace" : "Create a free account"}
             </Link>
           </div>
-          <p className="relative mt-4 text-xs text-white/70">No sign-up. The demo opens a private sample workspace just for you.</p>
+          <p className="relative mt-4 text-xs text-white/70">The demo needs no account. It opens a private sample workspace just for you.</p>
         </div>
         <footer className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-3 px-5 py-7 text-xs text-ink-4 sm:flex-row">
           <Logo size={22} />
@@ -235,7 +239,7 @@ export default function Landing() {
 // Hero
 // ---------------------------------------------------------------------------------------------
 
-function Hero() {
+function Hero({ account }: { account: boolean }) {
   return (
     <div className="p-2 sm:p-3">
       <section className="hero-bg relative overflow-hidden rounded-[28px] border border-white/80 sm:rounded-[40px] dark:border-line">
@@ -259,12 +263,23 @@ function Hero() {
           </nav>
           <div className="flex items-center justify-self-end gap-1 sm:gap-2">
             <ThemeToggle />
-            <Link href="/start" className="hidden h-9 items-center px-3 text-[13px] font-semibold text-ink-2 hover:text-ink sm:inline-flex">
-              Start
-            </Link>
-            <DemoButton variant="primary" size="md" className="h-9">
-              Explore the demo
-            </DemoButton>
+            {account ? (
+              <Link href="/app" className="inline-flex h-9 items-center rounded-full bg-accent px-4 text-[13px] font-semibold text-accent-ink shadow-[0_6px_16px_-6px_rgb(92_4_152/0.55)] hover:brightness-110">
+                Open app
+              </Link>
+            ) : (
+              <>
+                <Link href="/login" className="hidden h-9 items-center px-3 text-[13px] font-semibold text-ink-2 hover:text-ink sm:inline-flex">
+                  Log in
+                </Link>
+                <Link href="/signup" className="hidden h-9 items-center rounded-full border border-white bg-white/80 px-4 text-[13px] font-semibold text-ink shadow-card hover:bg-white lg:inline-flex dark:border-line dark:bg-surface">
+                  Sign up
+                </Link>
+                <DemoButton variant="primary" size="md" className="h-9">
+                  Explore the demo
+                </DemoButton>
+              </>
+            )}
           </div>
         </header>
 
@@ -320,11 +335,11 @@ function Hero() {
               <DemoButton variant="dark" size="lg" withArrow>
                 Try the demo
               </DemoButton>
-              <Link href="/start" className="inline-flex h-11 items-center rounded-full border border-white bg-white/80 px-5 text-sm font-semibold text-ink shadow-card hover:bg-white dark:border-line dark:bg-surface">
-                Start free
+              <Link href={account ? "/app" : "/signup"} className="inline-flex h-11 items-center rounded-full border border-white bg-white/80 px-5 text-sm font-semibold text-ink shadow-card hover:bg-white dark:border-line dark:bg-surface">
+                {account ? "Open app" : "Sign up free"}
               </Link>
             </div>
-            <p className="mt-3 text-xs text-ink-4">No sign-up · a private sample workspace</p>
+            <p className="mt-3 text-xs text-ink-4">The demo needs no account · a private sample workspace</p>
           </div>
           <Device />
           <div className="hidden lg:block" />
