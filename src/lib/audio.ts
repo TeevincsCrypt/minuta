@@ -182,7 +182,8 @@ export async function splitAudioFile(file: File): Promise<{ blob: Blob; seconds:
   const perPart = SEGMENT_SECONDS * buffer.sampleRate;
   const parts: { blob: Blob; seconds: number }[] = [];
   for (let start = 0; start < buffer.length; start += perPart) {
-    const end = Math.min(buffer.length, start + perPart);
+    let end = Math.min(buffer.length, start + perPart);
+    if (buffer.length - end < 5 * buffer.sampleRate) end = buffer.length; // fold a short tail into this part
     if (end - start < buffer.sampleRate) break; // ignore a trailing sliver under one second
     const pcm = new Int16Array(end - start);
     for (let i = start; i < end; i++) {
@@ -192,8 +193,23 @@ export async function splitAudioFile(file: File): Promise<{ blob: Blob; seconds:
       pcm[i - start] = v < 0 ? v * 0x8000 : v * 0x7fff;
     }
     parts.push({ blob: wav(pcm, buffer.sampleRate), seconds: (end - start) / buffer.sampleRate });
+    if (end === buffer.length) break;
   }
   return parts;
+}
+
+/**
+ * Converts one recorded part (WebM/Opus, MP4/AAC…) to 16 kHz mono WAV, the format every transcription
+ * model on the gateway accepts. A 2-minute part is about 3.8 MB. Falls back to the original on failure.
+ */
+export async function toWav(blob: Blob): Promise<Blob> {
+  if (/wav/.test(blob.type)) return blob;
+  try {
+    const parts = await splitAudioFile(new File([blob], "part", { type: blob.type }));
+    return parts.length === 1 ? parts[0].blob : blob;
+  } catch {
+    return blob;
+  }
 }
 
 function wav(pcm: Int16Array, rate: number): Blob {
