@@ -1,0 +1,328 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8" />
+<style>
+  @font-face { font-family: "Jakarta"; src: url(jakarta.woff2) format("woff2"); font-weight: 200 800; }
+  @font-face { font-family: "Geist"; src: url(geist.woff2) format("woff2"); font-weight: 100 900; }
+  @font-face { font-family: "GeistMono"; src: url(geist-mono.woff2) format("woff2"); font-weight: 100 900; }
+  :root { --ink: #1b1126; --ink2: #4a3d5c; --ink3: #8a7f99; --accent: #5c0498; --soft: #f0e3fb; --line: #e7def1; --red: #e5484d; --green: #1f9d63; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1920px; height: 1080px; overflow: hidden; background: #f7f4fb; }
+  #stage { position: relative; width: 1920px; height: 1080px; overflow: hidden; font-family: "Geist", sans-serif; color: var(--ink); }
+  #bg { position: absolute; inset: 0; background: radial-gradient(70% 60% at 20% 10%, #ffffff 0%, transparent 60%), radial-gradient(60% 60% at 85% 90%, #eadbfa 0%, transparent 65%), #f7f4fb; }
+  #bgWhite { position: absolute; inset: 0; background: #fdfcff; opacity: 0; }
+  .scene { position: absolute; inset: 0; display: none; will-change: opacity, filter, transform; }
+  .center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+  .big { font-family: "Jakarta"; font-weight: 600; font-size: 96px; letter-spacing: -0.035em; line-height: 1.08; color: var(--ink); }
+  .w { display: inline-block; white-space: pre; will-change: opacity, filter, transform; }
+  .mono { font-family: "GeistMono"; font-size: 15px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink3); }
+  .clay { background: radial-gradient(120% 90% at 28% 18%, rgb(255 255 255 / 0.55), transparent 42%), radial-gradient(90% 90% at 80% 95%, rgb(40 0 80 / 0.35), transparent 60%), linear-gradient(150deg, #9b4ae0 0%, #6d10b5 45%, #4a027d 100%);
+          box-shadow: inset 0 -14px 30px rgb(30 0 60 / 0.35), inset 0 10px 22px rgb(255 255 255 / 0.25), 0 50px 90px -30px rgb(74 2 125 / 0.55); }
+  .tile { position: absolute; width: 240px; height: 240px; border-radius: 64px; display: flex; align-items: center; justify-content: center; }
+  .chip { position: absolute; display: flex; align-items: center; gap: 12px; padding: 12px 20px 12px 12px; border-radius: 999px; background: #fff; border: 1px solid var(--line);
+          box-shadow: 0 10px 30px -14px rgb(60 20 110 / 0.25); font-size: 21px; color: var(--ink2); white-space: nowrap; }
+  .av { width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-family: "Jakarta"; font-weight: 700; font-size: 15px; color: #fff; flex: none; }
+  .card { position: absolute; background: #fff; border: 1px solid var(--line); border-radius: 28px; box-shadow: 0 40px 80px -40px rgb(60 20 110 / 0.35); }
+  .caption { position: absolute; left: 120px; bottom: 96px; text-align: left; }
+  .caption .mono { color: var(--accent); }
+  .caption .t { margin-top: 12px; font-family: "Jakarta"; font-weight: 600; font-size: 40px; letter-spacing: -0.02em; color: var(--ink); }
+  .pill { display: inline-flex; align-items: center; gap: 10px; padding: 10px 18px; border-radius: 999px; font-size: 20px; font-weight: 500; }
+  svg { overflow: visible; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="bg"></div>
+  <div id="bgWhite"></div>
+
+  <!-- S1: logo -->
+  <div class="scene" id="s1">
+    <div class="tile clay" id="s1tile" style="left:840px;top:340px"><svg id="mark1" width="150" height="150"></svg></div>
+    <div class="mono" id="s1label" style="position:absolute;left:0;right:0;top:640px;text-align:center">Something new for meetings</div>
+  </div>
+
+  <!-- S2 -->
+  <div class="scene" id="s2"><div class="center"><div class="big" id="s2t">Every team has meetings.</div></div></div>
+
+  <!-- S3 -->
+  <div class="scene" id="s3">
+    <div class="center" style="justify-content:flex-start;padding-top:300px">
+      <div class="big" style="position:relative"><span id="s3a">Most promises </span><span id="s3b" style="position:relative;display:inline-block"><span id="s3bt">end there.</span>
+        <svg id="s3strike" style="position:absolute;left:-10px;top:52%;width:calc(100% + 20px);height:30px" viewBox="0 0 400 30" preserveAspectRatio="none"><path d="M4 18 C 80 10, 160 22, 240 12 S 360 8, 396 14" fill="none" stroke="#e5484d" stroke-width="7" stroke-linecap="round"/></svg>
+      </span></div>
+    </div>
+    <div id="s3chips"></div>
+    <div class="mono" id="s3count" style="position:absolute;left:0;right:0;top:900px;text-align:center"></div>
+  </div>
+
+  <!-- S4 -->
+  <div class="scene" id="s4">
+    <div class="center"><div id="s4zoom" class="big" style="font-size:112px">
+      <div id="s4l1">What if every promise</div>
+      <div id="s4l2" style="margin-top:8px"><span class="w">had a </span><span class="w" style="position:relative">memory<svg id="s4under" style="position:absolute;left:-6px;bottom:-18px;width:calc(100% + 12px);height:36px" viewBox="0 0 400 36" preserveAspectRatio="none"><path d="M6 22 C 90 6, 170 30, 250 16 S 360 10, 394 20" fill="none" stroke="#5c0498" stroke-width="8" stroke-linecap="round"/></svg></span><span class="w">?</span></div>
+    </div></div>
+  </div>
+
+  <!-- S5: capture -->
+  <div class="scene" id="s5">
+    <div class="card" id="s5card" style="left:180px;top:330px;width:980px;padding:40px 48px">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div class="mono" style="color:var(--ink3)">Weekly sync · Monday</div>
+        <div class="pill" style="background:#fdecec;color:#c62f34;font-size:16px;padding:6px 14px"><span id="s5rec" style="width:10px;height:10px;border-radius:50%;background:#e5484d"></span>Recording</div>
+      </div>
+      <div id="s5l1" style="margin-top:34px;font-size:30px;line-height:1.5;color:var(--ink2)"></div>
+      <div id="s5l2" style="margin-top:18px;font-size:30px;line-height:1.5;color:var(--ink2);position:relative"></div>
+    </div>
+    <div class="card" id="s5promise" style="left:1240px;top:410px;width:520px;padding:32px 34px">
+      <div class="pill" style="background:var(--soft);color:var(--accent);font-size:16px;padding:6px 14px;font-weight:600">✦ Promise detected</div>
+      <div style="margin-top:22px;font-family:Jakarta;font-weight:700;font-size:32px;letter-spacing:-0.02em">Send the revised proposal</div>
+      <div style="margin-top:20px;display:flex;gap:28px;font-size:19px;color:var(--ink3)">
+        <div><div class="mono" style="font-size:12px">Owner</div><div style="margin-top:8px;display:flex;align-items:center;gap:10px;color:var(--ink);font-weight:500"><div class="av" style="background:#c06bd8;width:30px;height:30px;font-size:13px">S</div>Sarah</div></div>
+        <div><div class="mono" style="font-size:12px">Due</div><div style="margin-top:12px;color:var(--ink);font-weight:500">Fri, Dec 18</div></div>
+        <div><div class="mono" style="font-size:12px">Source</div><div style="margin-top:12px;color:var(--ink);font-weight:500">Verbatim quote</div></div>
+      </div>
+    </div>
+    <div class="caption" id="s5cap"><div class="mono">01 — Capture</div><div class="t">Every promise, caught as it’s made.</div></div>
+  </div>
+
+  <!-- S6: graph -->
+  <div class="scene" id="s6">
+    <svg id="s6lines" style="position:absolute;inset:0;width:1920px;height:1080px"></svg>
+    <div id="s6nodes"></div>
+    <div class="caption" id="s6cap"><div class="mono">02 — Connect</div><div class="t">Every promise, linked to who made it.</div></div>
+  </div>
+
+  <!-- S7: follow through -->
+  <div class="scene" id="s7">
+    <div class="card" id="s7card" style="left:460px;top:250px;width:1000px;padding:44px 52px">
+      <div style="display:flex;align-items:center;gap:16px">
+        <div class="av" style="background:#c06bd8;width:48px;height:48px;font-size:19px">S</div>
+        <div>
+          <div style="font-family:Jakarta;font-weight:700;font-size:34px;letter-spacing:-0.02em">Send the revised proposal</div>
+          <div class="mono" style="margin-top:6px;font-size:13px">Sarah · promised in Weekly sync</div>
+        </div>
+      </div>
+      <div style="margin-top:40px;display:flex;align-items:center;gap:18px" id="s7dates"></div>
+      <div style="margin-top:36px;height:56px;position:relative">
+        <div class="pill" id="s7warn" style="position:absolute;left:0;top:0;background:#fdecec;color:#c62f34">⚠ Deadline moved twice</div>
+        <div class="pill" id="s7kept" style="position:absolute;left:0;top:0;background:#e3f6ec;color:#16804f;font-weight:600">✓ Kept — evidence from Monday’s call</div>
+      </div>
+    </div>
+    <div class="caption" id="s7cap"><div class="mono">03 — Follow through</div><div class="t">MINUTA notices what slips.</div></div>
+  </div>
+
+  <!-- S8: record -->
+  <div class="scene" id="s8">
+    <div class="center" style="justify-content:flex-start;padding-top:270px">
+      <div class="big" id="s8t">Record the call. Get the receipts.</div>
+    </div>
+    <div id="s8wave" style="position:absolute;left:560px;top:640px;width:800px;height:160px;display:flex;align-items:center;justify-content:space-between"></div>
+  </div>
+
+  <!-- S9: final -->
+  <div class="scene" id="s9">
+    <div class="center">
+      <div style="display:flex;align-items:center;gap:36px" id="s9brand">
+        <div class="clay" id="s9tile" style="width:150px;height:150px;border-radius:42px;display:flex;align-items:center;justify-content:center"><svg id="mark2" width="96" height="96"></svg></div>
+        <div style="font-family:Jakarta;font-weight:800;font-size:132px;letter-spacing:-0.045em" id="s9word">MINUTA</div>
+      </div>
+      <div id="s9tag" style="margin-top:34px;font-family:Jakarta;font-weight:600;font-size:40px;letter-spacing:-0.02em;color:var(--ink2)">The AI operating system for meetings.</div>
+      <div id="s9soon" style="margin-top:48px" class="pill"><span id="s9dot" style="width:12px;height:12px;border-radius:50%;background:var(--accent)"></span><span class="mono" style="color:var(--accent);font-size:18px;letter-spacing:0.22em">Launching soon</span></div>
+      <div id="s9url" class="mono" style="margin-top:22px;font-size:17px">useminuta.netlify.app</div>
+    </div>
+  </div>
+</div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const p = (t, a, b) => clamp((t - a) / (b - a));
+const out = (x) => 1 - Math.pow(1 - x, 3);
+const inOut = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+const back = (x) => { const c1 = 1.5, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); };
+const lerp = (a, b, k) => a + (b - a) * k;
+
+// Logo mark
+const HAND = "M70 87V64.5a3.5 3.5 0 0 1 7 0V81a3.5 3.5 0 0 1 7 0a3.5 3.5 0 0 1 7 0a3.5 3.5 0 0 1 7 0V98q0 7.5-7.5 7.5H81q-5 0-9-3.5L58.5 88.5q-3-3.5-.5-7q3-3.2 6.5-.5Z";
+const DOTS = [[40, 46.5], [55, 46.5], [70, 46.5], [85, 46.5], [40, 61.5], [55, 61.5], [85, 61.5], [40, 78]];
+function mark(svg, id, color) {
+  svg.setAttribute("viewBox", "20 14 92 92");
+  svg.innerHTML = `<mask id="${id}" maskUnits="userSpaceOnUse" x="0" y="0" width="140" height="130"><rect width="140" height="130" fill="#fff"/><path d="${HAND}" fill="#000" stroke="#000" stroke-width="5" stroke-linejoin="round"/><rect x="54" y="19" width="5" height="8" fill="#000"/><rect x="83.5" y="19" width="5" height="8" fill="#000"/></mask>
+  <g mask="url(#${id})" fill="${color}"><rect x="34.5" y="23.2" width="61.6" height="67" rx="6.5" fill="none" stroke="${color}" stroke-width="4.6"/><rect x="32.2" y="35.8" width="66" height="4.6"/>${DOTS.map(([x, y]) => `<rect x="${x}" y="${y}" width="7" height="7" rx="1.6"/>`).join("")}</g>
+  <g fill="${color}"><rect x="48" y="15" width="6" height="16.5" rx="3"/><rect x="77.5" y="15" width="6" height="16.5" rx="3"/><path d="${HAND}"/></g>`;
+}
+mark($("mark1"), "ma", "#fff");
+mark($("mark2"), "mb", "#fff");
+
+// Split text into word spans
+function words(el) {
+  const parts = el.textContent.split(/(\s+)/).filter(Boolean);
+  el.innerHTML = "";
+  const spans = [];
+  parts.forEach((w) => { if (/^\s+$/.test(w)) { el.appendChild(document.createTextNode(" ")); return; } const s = document.createElement("span"); s.className = "w"; s.textContent = w; el.appendChild(s); spans.push(s); });
+  return spans;
+}
+function wordsIn(spans, t, start, step = 0.11, dur = 0.7) {
+  spans.forEach((s, i) => { const k = out(p(t, start + i * step, start + i * step + dur)); s.style.opacity = k; s.style.filter = `blur(${(1 - k) * 16}px)`; s.style.transform = `translateY(${(1 - k) * 26}px)`; });
+}
+function scene(el, t, a, b, exit = 0.55) {
+  if (t < a || t >= b) { el.style.display = "none"; return false; }
+  el.style.display = "block";
+  const k = p(t, b - exit, b);
+  el.style.opacity = 1 - k;
+  el.style.filter = k > 0 ? `blur(${k * 14}px)` : "none";
+  el.style.transform = `scale(${1 + k * 0.03})`;
+  return true;
+}
+function draw(path, k) { const L = path.getTotalLength(); path.style.strokeDasharray = L; path.style.strokeDashoffset = L * (1 - k); }
+
+const s2w = words($("s2t"));
+const s3aw = words($("s3a"));
+const s3bw = words($("s3bt"));
+const s4w1 = words($("s4l1"));
+const s4w2 = [...$("s4l2").querySelectorAll(".w")];
+const s8w = words($("s8t"));
+
+// S3 chips: promises made in meetings
+const CHIPS = [
+  ["I'll send the deck by Friday", "S", "#c06bd8", 330, 520], ["We'll fix staging tonight", "M", "#6aa7e8", 1110, 500],
+  ["I'll call Northwind next week", "A", "#4cc08d", 220, 650], ["Pricing page before launch", "J", "#f0a35e", 760, 640],
+  ["I'll review the contract", "D", "#e07a9b", 1290, 640], ["Let's revisit the roadmap", "R", "#8f7cf0", 520, 780],
+  ["I'll share the research notes", "L", "#5bbcc9", 1050, 790],
+];
+const chipEls = CHIPS.map(([text, ini, col, x, y]) => { const c = document.createElement("div"); c.className = "chip"; c.style.left = x + "px"; c.style.top = y + "px"; c.innerHTML = `<div class="av" style="background:${col}">${ini}</div>“${text}”`; $("s3chips").appendChild(c); return c; });
+
+// S5 transcript
+const L1 = "Marcus: Staging is live as of yesterday.";
+const L2a = "Sarah: ";
+const L2b = "I’ll send the revised proposal by Friday.";
+
+// S6 graph
+const NODES = [
+  { id: "m", x: 330, y: 470, html: `<div class="pill" style="background:#5c0498;color:#fff;font-weight:600;font-size:22px;padding:14px 24px;box-shadow:0 20px 40px -18px rgb(92 4 152/.7)">Weekly sync · Mon</div>`, at: 0.2 },
+  { id: "c1", x: 900, y: 300, html: chipHTML("Revised proposal", "Due Fri"), at: 0.9 },
+  { id: "c2", x: 900, y: 470, html: chipHTML("Staging build", "Done"), at: 1.1 },
+  { id: "c3", x: 900, y: 640, html: chipHTML("Pricing page", "Due Wed"), at: 1.3 },
+  { id: "p1", x: 1420, y: 300, html: person("S", "#c06bd8", "Sarah"), at: 1.9 },
+  { id: "p2", x: 1420, y: 470, html: person("M", "#6aa7e8", "Marcus"), at: 2.1 },
+  { id: "p3", x: 1420, y: 640, html: person("A", "#4cc08d", "Ava"), at: 2.3 },
+  { id: "d", x: 620, y: 760, html: `<div class="pill" style="background:#fff;border:1.5px dashed #c9b3e6;color:#5c0498;font-size:19px">◆ Decision: ship v2 pricing</div>`, at: 1.6 },
+];
+const EDGES = [["m", "c1", 0.6], ["m", "c2", 0.8], ["m", "c3", 1.0], ["c1", "p1", 1.6], ["c2", "p2", 1.8], ["c3", "p3", 2.0], ["m", "d", 1.3], ["d", "c3", 1.8]];
+function chipHTML(t, due) { return `<div class="chip" style="position:relative;font-size:20px;padding:14px 22px"><span style="width:10px;height:10px;border-radius:50%;background:#5c0498"></span><b style="font-weight:600;color:#1b1126">${t}</b><span class="mono" style="font-size:13px">${due}</span></div>`; }
+function person(i, c, n) { return `<div style="display:flex;align-items:center;gap:12px;font-size:21px;font-weight:500;color:#1b1126"><div class="av" style="background:${c};width:52px;height:52px;font-size:20px;box-shadow:0 0 0 6px #fff,0 14px 30px -10px rgb(60 20 110/.4)">${i}</div>${n}</div>`; }
+const nodeEls = {};
+NODES.forEach((n) => { const d = document.createElement("div"); d.style.cssText = `position:absolute;left:${n.x}px;top:${n.y}px;transform:translate(-50%,-50%)`; d.innerHTML = n.html; $("s6nodes").appendChild(d); nodeEls[n.id] = d; });
+const pos = Object.fromEntries(NODES.map((n) => [n.id, n]));
+const edgeEls = EDGES.map(([a, b]) => { const A = pos[a], B = pos[b]; const path = document.createElementNS("http://www.w3.org/2000/svg", "path"); const mx = (A.x + B.x) / 2; path.setAttribute("d", `M${A.x} ${A.y} C ${mx} ${A.y}, ${mx} ${B.y}, ${B.x} ${B.y}`); path.setAttribute("fill", "none"); path.setAttribute("stroke", "#c9b3e6"); path.setAttribute("stroke-width", "3"); $("s6lines").appendChild(path); return path; });
+
+// S7 dates
+const DATES = [["Fri, Dec 18", 0.6], ["Wed, Dec 23", 1.4], ["Mon, Dec 28", 2.2]];
+const dateEls = DATES.map(([d]) => { const w = document.createElement("div"); w.style.cssText = "position:relative;display:flex;align-items:center;gap:18px"; w.innerHTML = `<div class="pill" style="background:#f6f1fb;border:1px solid #e7def1;color:#1b1126;font-size:24px;padding:12px 22px;position:relative"><span>${d}</span><svg style="position:absolute;left:12px;right:12px;top:50%;width:calc(100% - 24px);height:16px;margin-top:-8px" viewBox="0 0 200 16" preserveAspectRatio="none"><path d="M3 9 C 60 4, 120 13, 197 6" fill="none" stroke="#e5484d" stroke-width="4" stroke-linecap="round"/></svg></div><span class="arrow" style="font-size:26px;color:#b8a9c9">→</span>`; $("s7dates").appendChild(w); return w; });
+dateEls[2].querySelector(".arrow").remove();
+
+// S8 waveform
+const BARS = Array.from({ length: 56 }, () => { const b = document.createElement("div"); b.style.cssText = "width:6px;border-radius:6px;background:linear-gradient(#9b4ae0,#5c0498)"; $("s8wave").appendChild(b); return b; });
+
+const T = { s1: [0, 3.6], s2: [3.6, 7.3], s3: [7.3, 12.2], s4: [12.2, 16.4], s5: [16.4, 21.6], s6: [21.6, 26.4], s7: [26.4, 31.4], s8: [31.4, 35.0], s9: [35.0, 41.0] };
+
+window.render = function (t) {
+  // Background: white for the "what if" moment
+  $("bgWhite").style.opacity = clamp(p(t, 11.8, 12.6) - p(t, 16.0, 16.8));
+  $("bg").style.transform = `scale(${1.05 + 0.04 * Math.sin(t * 0.25)}) translate(${Math.sin(t * 0.2) * 20}px, ${Math.cos(t * 0.17) * 14}px)`;
+
+  // S1 logo
+  if (scene($("s1"), t, ...T.s1)) {
+    const k = back(p(t, 0.1, 1.4));
+    const tile = $("s1tile");
+    tile.style.opacity = clamp(p(t, 0.1, 0.6));
+    tile.style.transform = `translateY(${Math.sin(t * 1.6) * 8}px) scale(${0.55 + 0.45 * k}) rotate(${(1 - k) * -14 + Math.sin(t * 1.2) * 2}deg)`;
+    tile.style.filter = `blur(${(1 - clamp(p(t, 0.1, 0.9))) * 18}px)`;
+    const lk = out(p(t, 1.5, 2.3));
+    $("s1label").style.opacity = lk; $("s1label").style.filter = `blur(${(1 - lk) * 10}px)`; $("s1label").style.letterSpacing = `${0.14 + (1 - lk) * 0.3}em`;
+  }
+  // S2
+  if (scene($("s2"), t, ...T.s2)) { wordsIn(s2w, t, 3.8, 0.16); $("s2t").style.transform = `scale(${1 + p(t, 3.6, 7.3) * 0.05})`; }
+  // S3
+  if (scene($("s3"), t, ...T.s3)) {
+    wordsIn([...s3aw, ...s3bw], t, 7.45, 0.14);
+    chipEls.forEach((c, i) => {
+      const a = 8.2 + i * 0.17; const k = out(p(t, a, a + 0.7)); const fall = inOut(p(t, 10.4 + i * 0.06, 11.9 + i * 0.06));
+      c.style.opacity = k * (1 - fall * 0.95);
+      c.style.filter = `blur(${(1 - k) * 12 + fall * 10}px)`;
+      c.style.transform = `translateY(${(1 - k) * 30 + fall * (90 + i * 14)}px) rotate(${fall * (i % 2 ? 6 : -5)}deg) translateX(${Math.sin(t * 0.9 + i) * 6}px)`;
+    });
+    const shown = Math.round(clamp(p(t, 8.2, 9.4)) * 7);
+    $("s3count").textContent = `${shown} promises made · 0 tracked`;
+    $("s3count").style.opacity = out(p(t, 8.4, 9.0)) * (1 - p(t, 11.2, 11.8));
+    draw($("s3strike").querySelector("path"), out(p(t, 9.9, 10.5)));
+    $("s3bt").style.color = p(t, 10.0, 10.5) > 0 ? `rgba(27,17,38,${1 - 0.55 * p(t, 10.0, 10.6)})` : "";
+  }
+  // S4
+  if (scene($("s4"), t, ...T.s4, 0.6)) {
+    wordsIn(s4w1, t, 12.4, 0.12);
+    wordsIn(s4w2, t, 13.15, 0.16);
+    draw($("s4under").querySelector("path"), inOut(p(t, 13.9, 14.6)));
+    $("s4zoom").style.transform = `scale(${1 + 0.1 * inOut(p(t, 12.2, 16.4))})`;
+  }
+  // S5 capture
+  if (scene($("s5"), t, ...T.s5)) {
+    const ck = out(p(t, 16.5, 17.2));
+    $("s5card").style.opacity = ck; $("s5card").style.transform = `translateY(${(1 - ck) * 40}px)`; $("s5card").style.filter = `blur(${(1 - ck) * 10}px)`;
+    $("s5rec").style.opacity = 0.35 + 0.65 * (0.5 + 0.5 * Math.cos(t * 5));
+    const n1 = Math.floor(clamp(p(t, 17.1, 18.1)) * L1.length);
+    $("s5l1").innerHTML = `<b style="color:#1b1126;font-weight:600">${L1.slice(0, Math.min(n1, 7))}</b>${L1.slice(7, n1)}`;
+    const full2 = L2a + L2b; const n2 = Math.floor(clamp(p(t, 18.3, 19.5)) * full2.length);
+    const hl = out(p(t, 19.6, 20.1));
+    const a = full2.slice(0, Math.min(n2, L2a.length)), b = n2 > L2a.length ? full2.slice(L2a.length, n2) : "";
+    $("s5l2").innerHTML = `<b style="color:#1b1126;font-weight:600">${a}</b><span style="background:linear-gradient(90deg,#f0e3fb ${hl * 100}%,transparent ${hl * 100}%);border-radius:8px;padding:2px 4px;margin:-2px -4px;color:${hl > 0.5 ? "#4a027d" : "inherit"}">${b}</span>`;
+    const pk = back(p(t, 20.0, 20.7));
+    $("s5promise").style.opacity = clamp(p(t, 20.0, 20.4)); $("s5promise").style.transform = `translateX(${(1 - pk) * 60}px) scale(${0.9 + 0.1 * pk})`;
+    const cap = out(p(t, 16.9, 17.6)); $("s5cap").style.opacity = cap; $("s5cap").style.transform = `translateY(${(1 - cap) * 20}px)`;
+  }
+  // S6 graph
+  if (scene($("s6"), t, ...T.s6)) {
+    const l = t - T.s6[0];
+    NODES.forEach((n) => { const k = back(p(l, n.at, n.at + 0.6)); const e = nodeEls[n.id]; e.style.opacity = clamp(p(l, n.at, n.at + 0.35)); e.style.transform = `translate(-50%,-50%) scale(${0.7 + 0.3 * k}) translateY(${Math.sin(t * 1.1 + n.x) * 4}px)`; });
+    EDGES.forEach(([, , at], i) => draw(edgeEls[i], inOut(p(l, at, at + 0.7))));
+    $("s6nodes").style.transform = $("s6lines").style.transform = `scale(${1 + 0.04 * p(l, 0, 4.8)})`;
+    $("s6nodes").style.transformOrigin = $("s6lines").style.transformOrigin = "900px 480px";
+    const cap = out(p(l, 0.4, 1.1)); $("s6cap").style.opacity = cap; $("s6cap").style.transform = `translateY(${(1 - cap) * 20}px)`;
+  }
+  // S7 follow through
+  if (scene($("s7"), t, ...T.s7)) {
+    const l = t - T.s7[0];
+    const ck = out(p(l, 0.05, 0.7)); $("s7card").style.opacity = ck; $("s7card").style.transform = `translateY(${(1 - ck) * 40}px)`;
+    dateEls.forEach((d, i) => { const at = DATES[i][1]; const k = back(p(l, at, at + 0.5)); d.style.opacity = clamp(p(l, at, at + 0.3)); d.style.transform = `scale(${0.8 + 0.2 * k})`; if (i < 2) draw(d.querySelector("path"), out(p(l, DATES[i + 1][1] - 0.35, DATES[i + 1][1] + 0.05))); else d.querySelector("svg").style.display = "none"; });
+    const late = dateEls[2].querySelector(".pill");
+    const keptK = out(p(l, 3.7, 4.2));
+    late.style.background = keptK > 0 ? `rgb(${lerp(253, 227, keptK)},${lerp(236, 246, keptK)},${lerp(236, 236, keptK)})` : p(l, 2.4, 2.8) > 0 ? "#fdecec" : "#f6f1fb";
+    late.style.color = keptK > 0.5 ? "#16804f" : p(l, 2.4, 2.8) > 0 ? "#c62f34" : "#1b1126";
+    const wk = out(p(l, 2.6, 3.1)); $("s7warn").style.opacity = wk * (1 - keptK); $("s7warn").style.transform = `translateY(${(1 - wk) * 14 - keptK * 14}px)`;
+    $("s7kept").style.opacity = keptK; $("s7kept").style.transform = `translateY(${(1 - keptK) * 14}px)`;
+    const cap = out(p(l, 0.4, 1.1)); $("s7cap").style.opacity = cap; $("s7cap").style.transform = `translateY(${(1 - cap) * 20}px)`;
+  }
+  // S8 record
+  if (scene($("s8"), t, ...T.s8)) {
+    wordsIn(s8w, t, 31.55, 0.14);
+    const wk = out(p(t, 31.9, 32.6));
+    BARS.forEach((b, i) => { const h = 14 + 120 * Math.abs(Math.sin(i * 0.52 + t * 5.2) * Math.sin(i * 0.17 + t * 2.1)) * (0.4 + 0.6 * Math.sin((i / 55) * Math.PI)); b.style.height = `${h * wk + 6}px`; b.style.opacity = wk; });
+  }
+  // S9 final
+  if (scene($("s9"), t, ...T.s9, 0.001)) {
+    const l = t - T.s9[0];
+    const tk = back(p(l, 0.1, 1.0)); $("s9tile").style.opacity = clamp(p(l, 0.1, 0.4)); $("s9tile").style.transform = `scale(${0.5 + 0.5 * tk}) rotate(${(1 - tk) * -16}deg) translateY(${Math.sin(t * 1.5) * 5}px)`;
+    const wk = out(p(l, 0.5, 1.3)); $("s9word").style.opacity = wk; $("s9word").style.filter = `blur(${(1 - wk) * 16}px)`; $("s9word").style.transform = `translateX(${(1 - wk) * -30}px)`; $("s9word").style.letterSpacing = `${-0.045 + (1 - wk) * 0.08}em`;
+    const gk = out(p(l, 1.4, 2.1)); $("s9tag").style.opacity = gk; $("s9tag").style.filter = `blur(${(1 - gk) * 10}px)`; $("s9tag").style.transform = `translateY(${(1 - gk) * 16}px)`;
+    const sk = back(p(l, 2.3, 2.9)); $("s9soon").style.opacity = clamp(p(l, 2.3, 2.6)); $("s9soon").style.transform = `scale(${0.85 + 0.15 * sk})`;
+    $("s9soon").style.background = "#fff"; $("s9soon").style.border = "1px solid #e7def1"; $("s9soon").style.boxShadow = "0 14px 30px -16px rgb(60 20 110/.35)"; $("s9soon").style.padding = "16px 28px";
+    $("s9dot").style.boxShadow = `0 0 0 ${4 + 6 * (0.5 + 0.5 * Math.sin(t * 4))}px rgb(92 4 152 / ${0.18 - 0.1 * (0.5 + 0.5 * Math.sin(t * 4))})`;
+    const uk = out(p(l, 2.9, 3.5)); $("s9url").style.opacity = uk;
+    $("s9brand").style.transform = `scale(${1 + 0.03 * p(l, 0, 6)})`;
+  }
+};
+document.fonts.ready.then(() => { window.ready = true; });
+</script>
+</body>
+</html>
