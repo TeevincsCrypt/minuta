@@ -1,0 +1,126 @@
+[
+ [
+  0.4,
+  "Your team makes promises in every meeting."
+ ],
+ [
+  5.3,
+  "Then the meeting ends. Deadlines slip, and nobody remembers who promised what."
+ ],
+ [
+  11.0,
+  "Meet MINUTA. The AI operating system for meetings."
+ ],
+ [
+  15.4,
+  "Capture any meeting. MINUTA pulls out each decision and promise, with an owner and a date, then follows through until it's kept."
+ ],
+ [
+  24.1,
+  "Built on Netlify AI Gateway and Netlify Database."
+ ],
+ [
+  28.9,
+  "Let's see it."
+ ],
+ [
+  31.6,
+  "The live demo is open to everyone. No sign-up."
+ ],
+ [
+  37.0,
+  "You get a private workspace with six real meetings, already analysed."
+ ],
+ [
+  43.7,
+  "Every day starts with what's due, and what's overdue."
+ ],
+ [
+  48.2,
+  "Open a meeting. Claude has written the summary, the decisions and the commitments, each one backed by the exact words that were said."
+ ],
+ [
+  63.0,
+  "Promises are highlighted right inside the transcript, so nothing depends on memory."
+ ],
+ [
+  75.3,
+  "Commitments lists every promise: its owner, due date, source meeting and status."
+ ],
+ [
+  81.2,
+  "Its history shows this deadline has already moved twice, across three meetings."
+ ],
+ [
+  89.2,
+  "And when it's done, you close the loop with evidence."
+ ],
+ [
+  99.6,
+  "Adding a meeting is simple. Paste a transcript, upload a file or a recording, or record the call."
+ ],
+ [
+  107.2,
+  "Claude reads it through Netlify AI Gateway."
+ ],
+ [
+  114.8,
+  "It links the new conversation to promises from earlier meetings. One is now done, and another deadline has slipped again."
+ ],
+ [
+  126.3,
+  "Nothing is saved until a person approves it."
+ ],
+ [
+  131.4,
+  "Approve, and every record updates at once."
+ ],
+ [
+  137.0,
+  "You can also record a call right in your browser: your microphone, plus the meeting tab in Chrome."
+ ],
+ [
+  147.6,
+  "The transcript builds every minute while you talk."
+ ],
+ [
+  159.3,
+  "Real transcription, with speaker names."
+ ],
+ [
+  168.0,
+  "AI Memory lets you ask anything about your meetings."
+ ],
+ [
+  172.8,
+  "Answers come only from your records, and every claim cites a numbered source you can open."
+ ],
+ [
+  182.3,
+  "The Commitment Graph shows how people, meetings, decisions and promises connect."
+ ],
+ [
+  195.2,
+  "Before your next meeting, MINUTA prepares a briefing:"
+ ],
+ [
+  204.2,
+  "outstanding commitments, past decisions and a suggested agenda, each item linked back to where it came from."
+ ],
+ [
+  220.0,
+  "Reports show follow-through by person and by project. Observations, not verdicts."
+ ],
+ [
+  231.6,
+  "And your own workspace is just one sign-up away."
+ ],
+ [
+  235.6,
+  "MINUTA. Meetings end. Accountability doesn't."
+ ],
+ [
+  239.7,
+  "Try the live demo at useminuta.netlify.app"
+ ]
+]

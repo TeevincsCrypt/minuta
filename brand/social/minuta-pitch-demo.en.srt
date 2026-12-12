@@ -1,0 +1,260 @@
+1
+00:00:00,400 --> 00:00:03,033
+Your team makes promises in every meeting.
+
+2
+00:00:05,300 --> 00:00:06,754
+Then the meeting ends.
+
+3
+00:00:06,754 --> 00:00:07,745
+Deadlines slip,
+
+4
+00:00:07,745 --> 00:00:10,322
+and nobody remembers who promised what.
+
+5
+00:00:11,000 --> 00:00:11,937
+Meet MINUTA.
+
+6
+00:00:11,937 --> 00:00:14,827
+The AI operating system for meetings.
+
+7
+00:00:15,400 --> 00:00:16,681
+Capture any meeting.
+
+8
+00:00:16,681 --> 00:00:19,437
+MINUTA pulls out each decision and promise,
+
+9
+00:00:19,437 --> 00:00:21,038
+with an owner and a date,
+
+10
+00:00:21,038 --> 00:00:23,409
+then follows through until it's kept.
+
+11
+00:00:24,100 --> 00:00:28,162
+Built on Netlify AI Gateway and Netlify Database.
+
+12
+00:00:28,900 --> 00:00:30,146
+Let's see it.
+
+13
+00:00:31,600 --> 00:00:34,186
+The live demo is open to everyone.
+
+14
+00:00:34,186 --> 00:00:35,022
+No sign-up.
+
+15
+00:00:37,000 --> 00:00:38,664
+You get a private workspace
+
+16
+00:00:38,664 --> 00:00:41,190
+with six real meetings, already analysed.
+
+17
+00:00:43,700 --> 00:00:45,641
+Every day starts with what's due,
+
+18
+00:00:45,641 --> 00:00:46,759
+and what's overdue.
+
+19
+00:00:48,200 --> 00:00:49,124
+Open a meeting.
+
+20
+00:00:49,124 --> 00:00:51,034
+Claude has written the summary,
+
+21
+00:00:51,034 --> 00:00:53,129
+the decisions and the commitments,
+
+22
+00:00:53,129 --> 00:00:56,209
+each one backed by the exact words that were said.
+
+23
+00:01:03,000 --> 00:01:04,829
+Promises are highlighted right
+
+24
+00:01:04,829 --> 00:01:06,169
+inside the transcript,
+
+25
+00:01:06,169 --> 00:01:07,937
+so nothing depends on memory.
+
+26
+00:01:15,300 --> 00:01:18,022
+Commitments lists every promise: its owner,
+
+27
+00:01:18,022 --> 00:01:20,301
+due date, source meeting and status.
+
+28
+00:01:21,200 --> 00:01:23,103
+Its history shows this deadline
+
+29
+00:01:23,103 --> 00:01:25,987
+has already moved twice, across three meetings.
+
+30
+00:01:29,200 --> 00:01:30,302
+And when it's done,
+
+31
+00:01:30,302 --> 00:01:32,217
+you close the loop with evidence.
+
+32
+00:01:39,600 --> 00:01:41,331
+Adding a meeting is simple.
+
+33
+00:01:41,331 --> 00:01:44,471
+Paste a transcript, upload a file or a recording,
+
+34
+00:01:44,471 --> 00:01:45,689
+or record the call.
+
+35
+00:01:47,200 --> 00:01:50,046
+Claude reads it through Netlify AI Gateway.
+
+36
+00:01:54,800 --> 00:01:56,821
+It links the new conversation to
+
+37
+00:01:56,821 --> 00:01:58,780
+promises from earlier meetings.
+
+38
+00:01:58,780 --> 00:01:59,790
+One is now done,
+
+39
+00:01:59,790 --> 00:02:02,254
+and another deadline has slipped again.
+
+40
+00:02:06,300 --> 00:02:09,167
+Nothing is saved until a person approves it.
+
+41
+00:02:11,400 --> 00:02:14,203
+Approve, and every record updates at once.
+
+42
+00:02:17,000 --> 00:02:20,022
+You can also record a call right in your browser:
+
+43
+00:02:20,022 --> 00:02:22,982
+your microphone, plus the meeting tab in Chrome.
+
+44
+00:02:27,600 --> 00:02:30,361
+The transcript builds every minute while you talk.
+
+45
+00:02:39,300 --> 00:02:41,847
+Real transcription, with speaker names.
+
+46
+00:02:48,000 --> 00:02:50,028
+AI Memory lets you ask anything
+
+47
+00:02:50,028 --> 00:02:51,337
+about your meetings.
+
+48
+00:02:52,800 --> 00:02:54,977
+Answers come only from your records,
+
+49
+00:02:54,977 --> 00:02:56,912
+and every claim cites a numbered
+
+50
+00:02:56,912 --> 00:02:58,121
+source you can open.
+
+51
+00:03:02,300 --> 00:03:05,351
+The Commitment Graph shows how people, meetings,
+
+52
+00:03:05,351 --> 00:03:07,322
+decisions and promises connect.
+
+53
+00:03:15,200 --> 00:03:16,722
+Before your next meeting,
+
+54
+00:03:16,722 --> 00:03:18,366
+MINUTA prepares a briefing:
+
+55
+00:03:24,200 --> 00:03:25,767
+outstanding commitments,
+
+56
+00:03:25,767 --> 00:03:28,248
+past decisions and a suggested agenda,
+
+57
+00:03:28,248 --> 00:03:31,121
+each item linked back to where it came from.
+
+58
+00:03:40,000 --> 00:03:42,134
+Reports show follow-through by
+
+59
+00:03:42,134 --> 00:03:43,699
+person and by project.
+
+60
+00:03:43,699 --> 00:03:45,619
+Observations, not verdicts.
+
+61
+00:03:51,600 --> 00:03:54,745
+And your own workspace is just one sign-up away.
+
+62
+00:03:55,600 --> 00:03:56,150
+MINUTA.
+
+63
+00:03:56,150 --> 00:03:57,172
+Meetings end.
+
+64
+00:03:57,172 --> 00:03:58,979
+Accountability doesn't.
+
+65
+00:03:59,700 --> 00:04:03,911
+Try the live demo at useminuta.netlify.app
+
