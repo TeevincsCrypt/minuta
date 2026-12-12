@@ -8,9 +8,12 @@
  * re-encoded into small parts. Each part is transcribed on its own.
  */
 
-/** Length of one recorded part. Short enough to transcribe quickly, long enough to keep context. */
-export const SEGMENT_SECONDS = 120;
-/** Opus bitrate for recorded and re-encoded parts: clear speech, about 360 KB per 2-minute part. */
+/**
+ * Length of one part. Short enough that a part is transcribed well inside the function time limit
+ * (and the live transcript updates often), long enough to keep context.
+ */
+export const SEGMENT_SECONDS = 60;
+/** Opus bitrate for recorded and re-encoded parts: clear speech, about 180 KB per 1-minute part. */
 export const SPEECH_BITRATE = 24_000;
 /** Files up to this size are sent as they are, without decoding. */
 export const MAX_UPLOAD_BYTES = 480 * 1024;
@@ -178,7 +181,7 @@ const WAV_PART_SECONDS = 15;
 
 /**
  * Decodes an audio file in the browser and splits it into small parts that fit one transcription request:
- * 2-minute Ogg Opus parts where the browser can encode Opus (WebCodecs), otherwise 15-second WAV parts.
+ * SEGMENT_SECONDS-long Ogg Opus parts where the browser can encode Opus (WebCodecs), otherwise 15-second WAV parts.
  */
 export async function splitAudioFile(file: File): Promise<{ blob: Blob; seconds: number }[]> {
   // An OfflineAudioContext at 16 kHz decodes and resamples in one step, keeping memory use low.

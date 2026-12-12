@@ -1,5 +1,5 @@
 import "server-only";
-import { GoogleGenAI } from "@google/genai";
+import { GoogleGenAI, ThinkingLevel, type ThinkingConfig } from "@google/genai";
 import OpenAI, { toFile } from "openai";
 import { AIUnavailableError } from "./client";
 
@@ -21,7 +21,7 @@ export function transcriptionConfigured() {
   return hasGemini() || hasOpenAI();
 }
 
-const BUDGET_MS = 50_000; // the whole request must finish inside the 60 s function limit
+const BUDGET_MS = 26_000; // synchronous functions are stopped at 30 s: answer (or fail cleanly) before that
 const NO_SPEECH = "[no speech]";
 
 const GEMINI_MODELS = [process.env.MINUTA_GEMINI_MODEL, "gemini-3-flash-preview", "gemini-flash-latest", "gemini-2.5-flash", "gemini-2.5-flash-lite"].filter(Boolean) as string[];
@@ -84,12 +84,20 @@ export async function transcribeAudio(file: File, opts: { prompt?: string; allow
   const run = async ({ provider, model }: Attempt, timeout: number): Promise<string> => {
     if (provider === "gemini") {
       const ai = new GoogleGenAI({ httpOptions: { timeout, retryOptions: { attempts: 1 } } });
-      const res = await ai.models.generateContent({
-        model,
-        contents: [{ role: "user", parts: [{ inlineData: { mimeType, data: bytes.toString("base64") } }, { text: instructions(opts.prompt) }] }],
-        config: { temperature: 0 },
-      });
-      return clean(res.text);
+      const request = (thinkingConfig?: ThinkingConfig) =>
+        ai.models.generateContent({
+          model,
+          contents: [{ role: "user", parts: [{ inlineData: { mimeType, data: bytes.toString("base64") } }, { text: instructions(opts.prompt) }] }],
+          config: { temperature: 0, ...(thinkingConfig ? { thinkingConfig } : {}) },
+        });
+      // Transcription needs no reasoning; thinking only adds latency against the function time limit.
+      const thinking: ThinkingConfig | undefined = /gemini-2\.5/.test(model) ? { thinkingBudget: 0 } : /flash/.test(model) ? { thinkingLevel: ThinkingLevel.MINIMAL } : undefined;
+      try {
+        return clean((await request(thinking)).text);
+      } catch (error) {
+        if (thinking && /think/i.test(error instanceof Error ? error.message : "")) return clean((await request()).text);
+        throw error;
+      }
     }
     const client = new OpenAI({ maxRetries: 0, timeout });
     if (provider === "openai-audio") {

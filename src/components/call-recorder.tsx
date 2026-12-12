@@ -49,11 +49,21 @@ export function usePartTranscriber() {
     form.append("audio", new File([part.blob], part.name, { type: part.blob.type }));
     form.append("part", "1");
     if (context) form.append("prompt", context);
-    try {
-      const res = await api<{ transcript: string; model: string }>("/api/meetings/transcribe", { method: "POST", body: form });
-      patch(index, { status: "done", text: res.transcript, model: res.model });
-    } catch (e) {
-      patch(index, { status: "failed", error: e instanceof ApiError ? e.message : "Transcription failed" });
+    for (let attempt = 1; ; attempt++) {
+      try {
+        const res = await api<{ transcript: string; model: string }>("/api/meetings/transcribe", { method: "POST", body: form });
+        patch(index, { status: "done", text: res.transcript, model: res.model });
+        return;
+      } catch (e) {
+        // Gateway hiccups and timeouts are usually transient: try each part once more before giving up.
+        const transient = !(e instanceof ApiError) || e.status >= 500;
+        if (attempt < 2 && transient) {
+          await new Promise((r) => setTimeout(r, 1500));
+          continue;
+        }
+        patch(index, { status: "failed", error: e instanceof ApiError ? e.message : "Transcription failed" });
+        return;
+      }
     }
   };
 
@@ -279,7 +289,7 @@ export function CallRecorderPanel({ onActiveChange, onFinished }: { onActiveChan
           <div className="min-w-0">
             <h3 className="font-display text-[17px] font-bold tracking-tight">Record a call</h3>
             <p className="mt-0.5 text-[13px] leading-relaxed text-ink-3">
-              MINUTA records your microphone{tabSupported ? " and, if you like, the audio of a Zoom, Google Meet or Teams tab" : ""}, and transcribes it every {SEGMENT_SECONDS / 60} minutes
+              MINUTA records your microphone{tabSupported ? " and, if you like, the audio of a Zoom, Google Meet or Teams tab" : ""}, and transcribes it {SEGMENT_SECONDS === 60 ? "every minute" : `every ${SEGMENT_SECONDS / 60} minutes`}
               while you talk. When you end the call, review the transcript and save it like any other meeting.
             </p>
           </div>
@@ -390,7 +400,7 @@ export function CallRecorderPanel({ onActiveChange, onFinished }: { onActiveChan
         <div ref={live} className="scrollbar-thin mt-3 max-h-56 overflow-y-auto whitespace-pre-wrap rounded-xl border border-line bg-surface p-3 font-mono text-[12.5px] leading-relaxed text-ink-2">
           {liveText || (
             <span className="text-ink-4">
-              The transcript appears here every {SEGMENT_SECONDS / 60} minutes as each part is transcribed{phase === "finishing" ? "…" : ". Keep talking."}
+              The transcript appears here {SEGMENT_SECONDS === 60 ? "every minute" : `every ${SEGMENT_SECONDS / 60} minutes`} as each part is transcribed{phase === "finishing" ? "…" : ". Keep talking."}
             </span>
           )}
         </div>
