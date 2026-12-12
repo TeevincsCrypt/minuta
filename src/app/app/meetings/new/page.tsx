@@ -2,15 +2,17 @@
 import * as React from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { ArrowLeft, Check, ClipboardPaste, FileAudio, FileUp, Loader2, Sparkles, Wand2 } from "lucide-react";
+import { ArrowLeft, Check, ClipboardPaste, FileAudio, FileUp, Loader2, Mic, Sparkles, Wand2 } from "lucide-react";
 import { Button, Card, ErrorNote, Input, Label, PageHeader, Segmented, Select, Textarea, useToast } from "@/components/ui";
 import { useWorkspace } from "@/components/app-shell";
 import { api, ApiError, refreshAll, useApi } from "@/lib/client";
 import { cn } from "@/lib/utils";
 import { SAMPLE_MEETING, sampleTranscript } from "@/lib/sample-transcript";
 import type { Person } from "@/lib/types";
+import { CallRecorderPanel, PartsStatus, usePartTranscriber, type CallResult } from "@/components/call-recorder";
+import { formatClock, MAX_SPLIT_BYTES, MAX_UPLOAD_BYTES, splitAudioFile } from "@/lib/audio";
 
-type Mode = "paste" | "file" | "audio";
+type Mode = "paste" | "call" | "file" | "audio";
 type Stage = "idle" | "saving" | "analyzing" | "done";
 
 const TYPES = [
@@ -70,6 +72,8 @@ function NewMeeting() {
   const [transcript, setTranscript] = React.useState(() => (sample ? sampleTranscript() : ""));
   const [audio, setAudio] = React.useState<{ filename: string; model: string } | null>(null);
   const [transcribing, setTranscribing] = React.useState(false);
+  const [recording, setRecording] = React.useState(false);
+  const split = usePartTranscriber();
   const [stage, setStage] = React.useState<Stage>("idle");
   const [error, setError] = React.useState<unknown>(null);
   const fileRef = React.useRef<HTMLInputElement>(null);
@@ -106,18 +110,54 @@ function NewMeeting() {
   const transcribe = async (file: File) => {
     setError(null);
     setTranscribing(true);
+    split.reset();
     try {
-      const form = new FormData();
-      form.append("audio", file);
-      const res = await api<{ transcript: string; model: string; filename: string }>("/api/meetings/transcribe", { method: "POST", body: form });
-      setTranscript(res.transcript);
-      setAudio({ filename: res.filename, model: res.model });
+      if (file.size <= MAX_UPLOAD_BYTES) {
+        const form = new FormData();
+        form.append("audio", file);
+        const res = await api<{ transcript: string; model: string; filename: string }>("/api/meetings/transcribe", { method: "POST", body: form });
+        setTranscript(res.transcript);
+        setAudio({ filename: res.filename, model: res.model });
+      } else {
+        // Long recordings are split into parts in the browser and transcribed part by part.
+        if (file.size > MAX_SPLIT_BYTES) throw new Error("Recordings must be 50 MB or smaller. For longer meetings, use Record call, or split the file.");
+        let parts: { blob: Blob; seconds: number }[];
+        try {
+          parts = await splitAudioFile(file);
+        } catch {
+          throw new Error("This browser couldn’t read that audio file. Try MP3, M4A or WAV, or paste the transcript.");
+        }
+        parts.forEach((p, i) => void split.add(p.blob, p.seconds, `${file.name.replace(/\.[^.]+$/, "")}-part-${i + 1}.wav`));
+        await split.settle();
+        const text = split.text();
+        if (!text) throw new Error("No speech could be transcribed from this recording.");
+        setTranscript(text);
+        setAudio({ filename: file.name, model: split.model() ?? "speech-to-text" });
+        const minutes = Math.round(parts.reduce((n, p) => n + p.seconds, 0) / 60);
+        if (!duration && minutes) setDuration(String(minutes));
+        if (split.failed()) setError(new Error(`${split.failed()} part(s) couldn’t be transcribed. Retry them above, or fill in the gaps by hand.`));
+      }
       if (!title) setTitle(file.name.replace(/\.[^.]+$/, "").replace(/[_-]+/g, " "));
     } catch (e) {
       setError(e);
     } finally {
       setTranscribing(false);
     }
+  };
+
+  const retryPart = async (index: number) => {
+    await split.retry(index);
+    setTranscript(split.text());
+    if (!split.failed()) setError(null);
+  };
+
+  const onCallFinished = (r: CallResult) => {
+    setTranscript(r.transcript);
+    setAudio(r.transcript ? { filename: `Call recording (${formatClock(r.seconds)})`, model: r.model ?? "speech-to-text" } : null);
+    const minutes = Math.max(1, Math.round(r.seconds / 60));
+    if (!duration) setDuration(String(minutes));
+    if (!title) setTitle(`Call on ${new Date().toLocaleDateString(undefined, { weekday: "long", month: "short", day: "numeric" })}`);
+    setError(r.failed ? new Error(`${r.failed} part(s) of the call couldn’t be transcribed. Retry them above before saving.`) : null);
   };
 
   const submit = async (e: React.FormEvent) => {
@@ -175,7 +215,7 @@ function NewMeeting() {
       </Link>
       <PageHeader
         title={params.get("first") === "1" ? "Add your first meeting" : "New meeting"}
-        description="Paste a transcript, upload a transcript file, or upload a recording. MINUTA extracts decisions, commitments and tasks for you to review before anything is saved."
+        description="Record a call, paste a transcript, or upload a transcript file or recording. MINUTA extracts decisions, commitments and tasks for you to review before anything is saved."
         actions={
           me?.workspace.is_demo ? (
             <Button variant="secondary" size="sm" onClick={loadSample} disabled={busy}>
@@ -252,15 +292,18 @@ function NewMeeting() {
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
             <Segmented<Mode>
               value={mode}
-              onChange={setMode}
+              onChange={(m) => !recording && !transcribing && setMode(m)}
               options={[
                 { value: "paste", label: <span className="inline-flex items-center gap-1.5"><ClipboardPaste className="size-3.5" />Paste</span> },
+                ...(me?.capabilities.transcription ? [{ value: "call" as Mode, label: <span className="inline-flex items-center gap-1.5"><Mic className="size-3.5" />Record call</span> }] : []),
                 { value: "file", label: <span className="inline-flex items-center gap-1.5"><FileUp className="size-3.5" />Transcript file</span> },
                 { value: "audio", label: <span className="inline-flex items-center gap-1.5"><FileAudio className="size-3.5" />Audio</span> },
               ]}
             />
             {words > 0 && <span className="text-xs tabular-nums text-ink-4">{words.toLocaleString()} words</span>}
           </div>
+
+          {mode === "call" && <CallRecorderPanel onActiveChange={setRecording} onFinished={onCallFinished} />}
 
           {mode === "file" && (
             <div
@@ -287,17 +330,22 @@ function NewMeeting() {
               {me?.capabilities.transcription ? (
                 <>
                   <FileAudio className="mx-auto mb-2 size-5 text-ink-3" />
-                  <p className="text-[13px]">Upload a recording (MP3, M4A, WAV, WEBM, OGG, FLAC · up to 4.5 MB)</p>
+                  <p className="text-[13px]">Upload a recording (MP3, M4A, WAV, WEBM, OGG, FLAC · up to 50 MB)</p>
                   <Button type="button" variant="secondary" size="sm" className="mt-2" onClick={() => audioRef.current?.click()} loading={transcribing}>
                     {transcribing ? "Transcribing via AI Gateway…" : "Choose recording"}
                   </Button>
+                  {split.parts.length > 0 && (
+                    <div className="mx-auto mt-3 max-w-md text-left">
+                      <PartsStatus parts={split.parts} onRetry={retryPart} />
+                    </div>
+                  )}
                   <input ref={audioRef} type="file" accept="audio/*,video/webm,video/mp4" hidden onChange={(e) => e.target.files?.[0] && transcribe(e.target.files[0])} />
                   {audio ? (
                     <p className="mt-2 inline-flex items-center gap-1 text-xs text-good">
                       <Check className="size-3" /> Transcribed {audio.filename} with {audio.model}. Review and correct the text below before saving.
                     </p>
                   ) : (
-                    <p className="mt-2 text-[11px] text-ink-4">The recording is sent to the transcription model through Netlify AI Gateway and is not stored. Only the transcript is saved.</p>
+                    <p className="mt-2 text-[11px] text-ink-4">Long recordings are split into parts in your browser. Audio goes to the transcription model through Netlify AI Gateway and is not stored; only the transcript is saved.</p>
                   )}
                 </>
               ) : (
@@ -308,14 +356,16 @@ function NewMeeting() {
             </div>
           )}
 
-          <Textarea
-            value={transcript}
-            onChange={(e) => setTranscript(e.target.value)}
-            rows={mode === "paste" ? 16 : 10}
-            placeholder={"Sarah: Let's start with the launch date…\nMarcus: I'll have the staging environment ready by Friday.\n…"}
-            className="font-mono text-[12.5px] leading-relaxed"
-            aria-label="Transcript"
-          />
+          {!(mode === "call" && (recording || !transcript)) && (
+            <Textarea
+              value={transcript}
+              onChange={(e) => setTranscript(e.target.value)}
+              rows={mode === "paste" ? 16 : 10}
+              placeholder={"Sarah: Let's start with the launch date…\nMarcus: I'll have the staging environment ready by Friday.\n…"}
+              className="font-mono text-[12.5px] leading-relaxed"
+              aria-label="Transcript"
+            />
+          )}
           <p className="mt-2 text-[11px] text-ink-4">Speaker labels (“Name: …”) help MINUTA attribute commitments correctly.</p>
         </Card>
 
@@ -323,7 +373,7 @@ function NewMeeting() {
 
         <div className="flex flex-wrap items-center justify-end gap-3">
           {busy && <Progress stage={stage} ai={Boolean(me?.capabilities.ai)} />}
-          <Button type="submit" variant="primary" size="lg" loading={busy} disabled={transcribing}>
+          <Button type="submit" variant="primary" size="lg" loading={busy} disabled={transcribing || recording}>
             <Sparkles /> {me?.capabilities.ai ? "Save & analyse" : "Save transcript"}
           </Button>
         </div>

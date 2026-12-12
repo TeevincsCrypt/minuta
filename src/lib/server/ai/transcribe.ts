@@ -16,7 +16,12 @@ export function transcriptionConfigured() {
 
 const MODELS = [process.env.MINUTA_TRANSCRIBE_MODEL, "gpt-4o-transcribe", "gpt-4o-mini-transcribe", "whisper-1"].filter(Boolean) as string[];
 
-export async function transcribeAudio(file: File): Promise<{ text: string; model: string }> {
+/**
+ * @param prompt  Text that came just before this audio (the previous part of a call), which helps the
+ *                model keep names and wording consistent across parts.
+ * @param allowEmpty  A part of a live call can be silence; return "" instead of failing.
+ */
+export async function transcribeAudio(file: File, opts: { prompt?: string; allowEmpty?: boolean } = {}): Promise<{ text: string; model: string }> {
   if (!transcriptionConfigured()) {
     throw new AIUnavailableError(
       "Audio transcription is not available in this deployment (no transcription model is reachable through the AI Gateway). Paste or upload a transcript instead.",
@@ -27,9 +32,12 @@ export async function transcribeAudio(file: File): Promise<{ text: string; model
   let lastError: unknown;
   for (const model of MODELS) {
     try {
-      const result = await client.audio.transcriptions.create({ file: upload, model });
+      const result = await client.audio.transcriptions.create({ file: upload, model, ...(opts.prompt ? { prompt: opts.prompt } : {}) });
       const text = (typeof result === "string" ? result : result.text)?.trim();
-      if (!text) throw new Error("Empty transcription");
+      if (!text) {
+        if (opts.allowEmpty) return { text: "", model };
+        throw new Error("Empty transcription");
+      }
       return { text, model };
     } catch (error) {
       lastError = error;
