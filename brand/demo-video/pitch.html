@@ -1,0 +1,162 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8" />
+<style>
+  @font-face { font-family: "Jakarta"; src: url(jakarta.woff2) format("woff2"); font-weight: 200 800; }
+  @font-face { font-family: "Geist"; src: url(geist.woff2) format("woff2"); font-weight: 100 900; }
+  @font-face { font-family: "GeistMono"; src: url(geist-mono.woff2) format("woff2"); font-weight: 100 900; }
+  :root { --ink: #1b1126; --ink2: #4a3d5c; --ink3: #8a7f99; --accent: #5c0498; --soft: #f0e3fb; --line: #e7def1; --red: #e5484d; --green: #1f9d63; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1920px; height: 1080px; overflow: hidden; background: #f7f4fb; }
+  #stage { position: relative; width: 1920px; height: 1080px; overflow: hidden; font-family: "Geist", sans-serif; color: var(--ink); }
+  #bg { position: absolute; inset: 0; background: radial-gradient(70% 60% at 20% 10%, #ffffff 0%, transparent 60%), radial-gradient(60% 60% at 85% 90%, #eadbfa 0%, transparent 65%), #f7f4fb; }
+  #bgWhite { position: absolute; inset: 0; background: #fdfcff; opacity: 0; }
+  .scene { position: absolute; inset: 0; display: none; will-change: opacity, filter, transform; }
+  .center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+  .big { font-family: "Jakarta"; font-weight: 600; font-size: 96px; letter-spacing: -0.035em; line-height: 1.08; color: var(--ink); }
+  .w { display: inline-block; white-space: pre; will-change: opacity, filter, transform; }
+  .mono { font-family: "GeistMono"; font-size: 15px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink3); }
+  .clay { background: radial-gradient(120% 90% at 28% 18%, rgb(255 255 255 / 0.55), transparent 42%), radial-gradient(90% 90% at 80% 95%, rgb(40 0 80 / 0.35), transparent 60%), linear-gradient(150deg, #9b4ae0 0%, #6d10b5 45%, #4a027d 100%);
+          box-shadow: inset 0 -14px 30px rgb(30 0 60 / 0.35), inset 0 10px 22px rgb(255 255 255 / 0.25), 0 50px 90px -30px rgb(74 2 125 / 0.55); }
+  .tile { position: absolute; width: 240px; height: 240px; border-radius: 64px; display: flex; align-items: center; justify-content: center; }
+  .chip { position: absolute; display: flex; align-items: center; gap: 12px; padding: 12px 20px 12px 12px; border-radius: 999px; background: #fff; border: 1px solid var(--line);
+          box-shadow: 0 10px 30px -14px rgb(60 20 110 / 0.25); font-size: 21px; color: var(--ink2); white-space: nowrap; }
+  .av { width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-family: "Jakarta"; font-weight: 700; font-size: 15px; color: #fff; flex: none; }
+  .card { position: absolute; background: #fff; border: 1px solid var(--line); border-radius: 28px; box-shadow: 0 40px 80px -40px rgb(60 20 110 / 0.35); }
+  .caption { position: absolute; left: 120px; bottom: 96px; text-align: left; }
+  .caption .mono { color: var(--accent); }
+  .caption .t { margin-top: 12px; font-family: "Jakarta"; font-weight: 600; font-size: 40px; letter-spacing: -0.02em; color: var(--ink); }
+  .pill { display: inline-flex; align-items: center; gap: 10px; padding: 10px 18px; border-radius: 999px; font-size: 20px; font-weight: 500; }
+  svg { overflow: visible; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="bg"></div>
+  <!-- P1 -->
+  <div class="scene" id="p1">
+    <div class="center" style="justify-content:flex-start;padding-top:260px"><div class="big" id="p1t" style="font-size:84px">Your team makes promises in every meeting.</div></div>
+    <div id="p1chips"></div>
+  </div>
+  <!-- P2 -->
+  <div class="scene" id="p2">
+    <div class="center">
+      <div class="big" id="p2t">Then the meeting ends.</div>
+      <div id="p2l" style="margin-top:44px;display:flex;flex-direction:column;gap:14px;font-family:Jakarta;font-weight:600;font-size:36px;letter-spacing:-0.02em;color:var(--ink2)">
+        <div class="ln">Deadlines quietly slip.</div><div class="ln">Decisions get argued again.</div><div class="ln">Nobody remembers who promised what.</div>
+      </div>
+    </div>
+  </div>
+  <!-- P3 -->
+  <div class="scene" id="p3">
+    <div class="center">
+      <div style="display:flex;align-items:center;gap:36px">
+        <div class="clay" id="p3tile" style="width:150px;height:150px;border-radius:42px;display:flex;align-items:center;justify-content:center"><svg id="mark1" width="96" height="96"></svg></div>
+        <div id="p3word" style="font-family:Jakarta;font-weight:800;font-size:132px;letter-spacing:-0.045em">MINUTA</div>
+      </div>
+      <div id="p3tag" style="margin-top:34px;font-family:Jakarta;font-weight:600;font-size:44px;letter-spacing:-0.02em;color:var(--ink2)">The AI operating system for meetings.</div>
+    </div>
+  </div>
+  <!-- P4 -->
+  <div class="scene" id="p4">
+    <div class="mono" id="p4k" style="position:absolute;left:0;right:0;top:200px;text-align:center;color:var(--accent)">How it works</div>
+    <div class="big" id="p4t" style="position:absolute;left:0;right:0;top:240px;text-align:center;font-size:72px">Capture. Extract. Follow through.</div>
+    <div id="p4cards" style="position:absolute;left:180px;right:180px;top:460px;display:grid;grid-template-columns:repeat(3,1fr);gap:36px"></div>
+  </div>
+  <!-- P5 -->
+  <div class="scene" id="p5">
+    <div class="center">
+      <div class="mono" id="p5k" style="color:var(--accent)">Built on Netlify</div>
+      <div id="p5b" style="margin-top:34px;display:flex;gap:28px"></div>
+      <div id="p5t" style="margin-top:60px;display:flex;gap:18px"></div>
+    </div>
+  </div>
+  <!-- P6 -->
+  <div class="scene" id="p6"><div class="center"><div class="big" id="p6t" style="font-size:120px">Let’s see it.</div><div class="mono" id="p6s" style="margin-top:30px">Live demo · real AI · no edits except sped-up waits</div></div></div>
+  <!-- Outro -->
+  <div class="scene" id="o1">
+    <div class="center">
+      <div style="display:flex;align-items:center;gap:36px" id="obrand">
+        <div class="clay" id="otile" style="width:150px;height:150px;border-radius:42px;display:flex;align-items:center;justify-content:center"><svg id="mark2" width="96" height="96"></svg></div>
+        <div id="oword" style="font-family:Jakarta;font-weight:800;font-size:132px;letter-spacing:-0.045em">MINUTA</div>
+      </div>
+      <div id="otag" style="margin-top:30px;font-family:Jakarta;font-weight:600;font-size:44px;letter-spacing:-0.02em;color:var(--ink2)">Meetings end. Accountability doesn’t.</div>
+      <div id="octa" class="pill" style="margin-top:48px;background:#5c0498;color:#fff;font-family:Jakarta;font-weight:700;font-size:26px;padding:20px 34px;box-shadow:0 20px 40px -16px rgb(92 4 152/.6)">Try the live demo: no sign-up</div>
+      <div id="ourl" class="mono" style="margin-top:26px;font-size:20px;color:var(--ink2)">useminuta.netlify.app</div>
+      <div id="ofoot" class="mono" style="position:absolute;bottom:70px;left:0;right:0;text-align:center;font-size:13px">Built for Netlify Unwrapped 2026 · Netlify AI Gateway · Netlify Database</div>
+    </div>
+  </div>
+</div>
+<script>
+const $ = (id) => document.getElementById(id);
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const p = (t, a, b) => clamp((t - a) / (b - a));
+const out = (x) => 1 - Math.pow(1 - x, 3);
+const inOut = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+const back = (x) => { const c1 = 1.5, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); };
+const lerp = (a, b, k) => a + (b - a) * k;
+
+// Logo mark
+const HAND = "M70 87V64.5a3.5 3.5 0 0 1 7 0V81a3.5 3.5 0 0 1 7 0a3.5 3.5 0 0 1 7 0a3.5 3.5 0 0 1 7 0V98q0 7.5-7.5 7.5H81q-5 0-9-3.5L58.5 88.5q-3-3.5-.5-7q3-3.2 6.5-.5Z";
+const DOTS = [[40, 46.5], [55, 46.5], [70, 46.5], [85, 46.5], [40, 61.5], [55, 61.5], [85, 61.5], [40, 78]];
+function mark(svg, id, color) {
+  svg.setAttribute("viewBox", "20 14 92 92");
+  svg.innerHTML = `<mask id="${id}" maskUnits="userSpaceOnUse" x="0" y="0" width="140" height="130"><rect width="140" height="130" fill="#fff"/><path d="${HAND}" fill="#000" stroke="#000" stroke-width="5" stroke-linejoin="round"/><rect x="54" y="19" width="5" height="8" fill="#000"/><rect x="83.5" y="19" width="5" height="8" fill="#000"/></mask>
+  <g mask="url(#${id})" fill="${color}"><rect x="34.5" y="23.2" width="61.6" height="67" rx="6.5" fill="none" stroke="${color}" stroke-width="4.6"/><rect x="32.2" y="35.8" width="66" height="4.6"/>${DOTS.map(([x, y]) => `<rect x="${x}" y="${y}" width="7" height="7" rx="1.6"/>`).join("")}</g>
+  <g fill="${color}"><rect x="48" y="15" width="6" height="16.5" rx="3"/><rect x="77.5" y="15" width="6" height="16.5" rx="3"/><path d="${HAND}"/></g>`;
+}
+mark($("mark1"), "ma", "#fff");
+mark($("mark2"), "mb", "#fff");
+
+// Split text into word spans
+function words(el) {
+  const parts = el.textContent.split(/(\s+)/).filter(Boolean);
+  el.innerHTML = "";
+  const spans = [];
+  parts.forEach((w) => { if (/^\s+$/.test(w)) { el.appendChild(document.createTextNode(" ")); return; } const s = document.createElement("span"); s.className = "w"; s.textContent = w; el.appendChild(s); spans.push(s); });
+  return spans;
+}
+function wordsIn(spans, t, start, step = 0.11, dur = 0.7) {
+  spans.forEach((s, i) => { const k = out(p(t, start + i * step, start + i * step + dur)); s.style.opacity = k; s.style.filter = `blur(${(1 - k) * 16}px)`; s.style.transform = `translateY(${(1 - k) * 26}px)`; });
+}
+function scene(el, t, a, b, exit = 0.55) {
+  if (t < a || t >= b) { el.style.display = "none"; return false; }
+  el.style.display = "block";
+  const k = p(t, b - exit, b);
+  el.style.opacity = 1 - k;
+  el.style.filter = k > 0 ? `blur(${k * 14}px)` : "none";
+  el.style.transform = `scale(${1 + k * 0.03})`;
+  return true;
+}
+function draw(path, k) { const L = path.getTotalLength(); path.style.strokeDasharray = L; path.style.strokeDashoffset = L * (1 - k); }
+
+
+
+const p1w = words($("p1t")), p2w = words($("p2t")), p6w = words($("p6t"));
+const lines = [...document.querySelectorAll("#p2l .ln")];
+const CH = [["I’ll send the deck by Friday", "S", "#c06bd8", 300, 520], ["We’ll fix staging tonight", "M", "#6aa7e8", 1120, 500], ["I’ll call Northwind next week", "L", "#4cc08d", 560, 650], ["Pricing page before launch", "D", "#f0a35e", 1180, 660], ["I’ll review the contract", "P", "#e07a9b", 320, 790], ["Let’s revisit the roadmap Monday", "T", "#8f7cf0", 900, 800]];
+const chips = CH.map(([t, i, c, x, y]) => { const d = document.createElement("div"); d.className = "chip"; d.style.left = x + "px"; d.style.top = y + "px"; d.innerHTML = `<div class="av" style="background:${c}">${i}</div>“${t}”`; $("p1chips").appendChild(d); return d; });
+const CARDS = [["01", "Capture", "Paste a transcript, upload a recording, or record the call in your browser.", "🎙"], ["02", "Extract", "Decisions, commitments and tasks, each with the exact words that were said.", "✦"], ["03", "Follow through", "Every promise is tracked across meetings until it’s kept.", "✓"]];
+const cards = CARDS.map(([n, t, b, ic]) => { const d = document.createElement("div"); d.className = "card"; d.style.cssText = "position:relative;padding:40px 38px;border-radius:32px"; d.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center"><span class="mono" style="color:#5c0498">${n}</span><span class="clay" style="width:56px;height:56px;border-radius:18px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:24px">${ic}</span></div><div style="margin-top:26px;font-family:Jakarta;font-weight:700;font-size:40px;letter-spacing:-0.025em">${t}</div><div style="margin-top:14px;font-size:23px;line-height:1.45;color:#4a3d5c">${b}</div>`; $("p4cards").appendChild(d); return d; });
+const BADGES = [["Netlify AI Gateway", "Claude for analysis · speech-to-text for calls"], ["Netlify Database", "Postgres · full-text search · migrations"]];
+const badges = BADGES.map(([t, b]) => { const d = document.createElement("div"); d.className = "card"; d.style.cssText = "position:relative;padding:30px 40px;border-radius:28px;text-align:left;min-width:520px"; d.innerHTML = `<div style="font-family:Jakarta;font-weight:700;font-size:36px;letter-spacing:-0.02em">${t}</div><div style="margin-top:10px;font-size:22px;color:#4a3d5c">${b}</div>`; $("p5b").appendChild(d); return d; });
+const TAGS = ["Human-approved", "Source-cited", "Private by default"];
+const tags = TAGS.map((t) => { const d = document.createElement("div"); d.className = "pill"; d.style.cssText = "background:#f0e3fb;color:#5c0498;font-weight:600;font-size:22px;padding:12px 22px"; d.textContent = "✓ " + t; $("p5t").appendChild(d); return d; });
+mark($("mark1"), "ma", "#fff"); mark($("mark2"), "mb", "#fff");
+function rise(el, k, dist = 24, blur = 12) { el.style.opacity = k; el.style.filter = `blur(${(1 - k) * blur}px)`; el.style.transform = `translateY(${(1 - k) * dist}px)`; }
+const T = { p1: [0, 5.2], p2: [5.2, 10.4], p3: [10.4, 15.0], p4: [15.0, 23.8], p5: [23.8, 28.6], p6: [28.6, 31.5], o1: [40, 50] };
+window.render = function (t) {
+  $("bg").style.transform = `scale(${1.05 + 0.04 * Math.sin(t * 0.25)}) translate(${Math.sin(t * 0.2) * 20}px, ${Math.cos(t * 0.17) * 14}px)`;
+  if (scene($("p1"), t, ...T.p1)) { wordsIn(p1w, t, 0.25, 0.12); chips.forEach((c, i) => { const a = 1.6 + i * 0.22, k = out(p(t, a, a + 0.7)); c.style.opacity = k; c.style.filter = `blur(${(1 - k) * 12}px)`; c.style.transform = `translateY(${(1 - k) * 30 + Math.sin(t * 1.2 + i) * 5}px)`; }); }
+  if (scene($("p2"), t, ...T.p2)) { wordsIn(p2w, t, 5.35, 0.14); lines.forEach((l, i) => rise(l, out(p(t, 6.6 + i * 0.75, 7.3 + i * 0.75)))); }
+  if (scene($("p3"), t, ...T.p3)) { const l = t - T.p3[0]; const tk = back(p(l, 0.1, 1.0)); $("p3tile").style.opacity = clamp(p(l, 0.1, 0.4)); $("p3tile").style.transform = `scale(${0.5 + 0.5 * tk}) rotate(${(1 - tk) * -16}deg)`; const wk = out(p(l, 0.5, 1.3)); $("p3word").style.opacity = wk; $("p3word").style.filter = `blur(${(1 - wk) * 16}px)`; $("p3word").style.letterSpacing = `${-0.045 + (1 - wk) * 0.08}em`; rise($("p3tag"), out(p(l, 1.5, 2.2)), 16, 10); }
+  if (scene($("p4"), t, ...T.p4)) { const l = t - T.p4[0]; rise($("p4k"), out(p(l, 0.1, 0.6))); rise($("p4t"), out(p(l, 0.3, 1.0))); cards.forEach((c, i) => { const a = 1.4 + i * 1.6; const k = back(p(l, a, a + 0.7)); c.style.opacity = clamp(p(l, a, a + 0.35)); c.style.transform = `translateY(${(1 - k) * 60}px)`; c.style.filter = `blur(${(1 - clamp(p(l, a, a + 0.5))) * 10}px)`; }); }
+  if (scene($("p5"), t, ...T.p5)) { const l = t - T.p5[0]; rise($("p5k"), out(p(l, 0.1, 0.6))); badges.forEach((b, i) => { const k = back(p(l, 0.5 + i * 0.4, 1.2 + i * 0.4)); b.style.opacity = clamp(p(l, 0.5 + i * 0.4, 0.9 + i * 0.4)); b.style.transform = `scale(${0.88 + 0.12 * k})`; }); tags.forEach((g, i) => rise(g, out(p(l, 2.0 + i * 0.35, 2.6 + i * 0.35)), 14, 8)); }
+  if (scene($("p6"), t, ...T.p6, 0.5)) { wordsIn(p6w, t, 28.75, 0.16); rise($("p6s"), out(p(t, 29.6, 30.2)), 10, 8); $("p6t").style.transform = `scale(${1 + 0.05 * p(t, 28.6, 31.5)})`; }
+  if (scene($("o1"), t, ...T.o1, 0.001)) { const l = t - 40; const tk = back(p(l, 0.1, 1.0)); $("otile").style.opacity = clamp(p(l, 0.1, 0.4)); $("otile").style.transform = `scale(${0.5 + 0.5 * tk}) rotate(${(1 - tk) * -16}deg) translateY(${Math.sin(t * 1.5) * 5}px)`; const wk = out(p(l, 0.5, 1.3)); $("oword").style.opacity = wk; $("oword").style.filter = `blur(${(1 - wk) * 16}px)`; rise($("otag"), out(p(l, 1.3, 2.0)), 16, 10); const ck = back(p(l, 2.2, 2.9)); $("octa").style.opacity = clamp(p(l, 2.2, 2.5)); $("octa").style.transform = `scale(${0.85 + 0.15 * ck})`; rise($("ourl"), out(p(l, 2.9, 3.5)), 10, 6); rise($("ofoot"), out(p(l, 3.5, 4.2)), 8, 6); $("obrand").style.transform = `scale(${1 + 0.03 * p(l, 0, 9)})`; }
+};
+document.fonts.ready.then(() => { window.ready = true; });
+</script>
+</body>
+</html>
