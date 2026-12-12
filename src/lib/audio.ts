@@ -2,15 +2,18 @@
 /**
  * Browser-side audio helpers for MINUTA.
  *
- * Netlify Functions accept request bodies of about 6 MB and run for at most 60 s, so audio is never
- * sent in one piece: calls are recorded in short, self-contained parts, and long uploaded files are
- * split into parts here in the browser. Each part is transcribed on its own.
+ * Audio is transcribed through Netlify AI Gateway, which caps the size of one request (about 500 KB of
+ * audio), and functions run for at most 60 s. So audio is never sent in one piece: calls are recorded
+ * in short, compressed, self-contained parts, and uploaded files are decoded here in the browser and
+ * re-encoded into small parts. Each part is transcribed on its own.
  */
 
 /** Length of one recorded part. Short enough to transcribe quickly, long enough to keep context. */
 export const SEGMENT_SECONDS = 120;
-/** Largest file sent to the server in one request. */
-export const MAX_UPLOAD_BYTES = 4.5 * 1024 * 1024;
+/** Opus bitrate for recorded and re-encoded parts: clear speech, about 360 KB per 2-minute part. */
+export const SPEECH_BITRATE = 24_000;
+/** Files up to this size are sent as they are, without decoding. */
+export const MAX_UPLOAD_BYTES = 480 * 1024;
 /** Largest file we try to decode and split in the browser. */
 export const MAX_SPLIT_BYTES = 50 * 1024 * 1024;
 
@@ -121,7 +124,7 @@ export class CallRecorder {
   private startSegment() {
     if (!this.mixed || this.stopped) return;
     const chunks: Blob[] = [];
-    const rec = new MediaRecorder(this.mixed, { ...(this.type.mimeType ? { mimeType: this.type.mimeType } : {}), audioBitsPerSecond: 32_000 });
+    const rec = new MediaRecorder(this.mixed, { ...(this.type.mimeType ? { mimeType: this.type.mimeType } : {}), audioBitsPerSecond: SPEECH_BITRATE });
     this.recorder = rec;
     this.segmentStart = performance.now();
     const started = this.segmentStart;
@@ -169,50 +172,158 @@ export class CallRecorder {
   }
 }
 
+const RATE = 16_000;
+/** WAV fallback parts (when the browser can't encode Opus): 15 s of 16 kHz mono is 480 KB. */
+const WAV_PART_SECONDS = 15;
+
 /**
- * Decodes an audio file in the browser and splits it into WAV parts of SEGMENT_SECONDS
- * (16 kHz mono, about 3.8 MB each), so long recordings fit within the request limit.
+ * Decodes an audio file in the browser and splits it into small parts that fit one transcription request:
+ * 2-minute Ogg Opus parts where the browser can encode Opus (WebCodecs), otherwise 15-second WAV parts.
  */
 export async function splitAudioFile(file: File): Promise<{ blob: Blob; seconds: number }[]> {
-  const RATE = 16_000;
   // An OfflineAudioContext at 16 kHz decodes and resamples in one step, keeping memory use low.
   const ctx = new OfflineAudioContext(1, RATE, RATE);
   const buffer = await ctx.decodeAudioData(await file.arrayBuffer());
   const channels = Array.from({ length: buffer.numberOfChannels }, (_, i) => buffer.getChannelData(i));
-  const perPart = SEGMENT_SECONDS * buffer.sampleRate;
-  const parts: { blob: Blob; seconds: number }[] = [];
-  for (let start = 0; start < buffer.length; start += perPart) {
-    let end = Math.min(buffer.length, start + perPart);
-    if (buffer.length - end < 5 * buffer.sampleRate) end = buffer.length; // fold a short tail into this part
-    if (end - start < buffer.sampleRate) break; // ignore a trailing sliver under one second
-    const pcm = new Int16Array(end - start);
+  const mono = (start: number, end: number) => {
+    const out = new Float32Array(end - start);
     for (let i = start; i < end; i++) {
       let v = 0;
       for (const ch of channels) v += ch[i];
-      v = Math.max(-1, Math.min(1, v / channels.length));
-      pcm[i - start] = v < 0 ? v * 0x8000 : v * 0x7fff;
+      out[i - start] = Math.max(-1, Math.min(1, v / channels.length));
     }
-    parts.push({ blob: wav(pcm, buffer.sampleRate), seconds: (end - start) / buffer.sampleRate });
+    return out;
+  };
+  const opus = await canEncodeOpus();
+  const perPart = (opus ? SEGMENT_SECONDS : WAV_PART_SECONDS) * RATE;
+  const tail = (opus ? 5 : 2) * RATE;
+  const parts: { blob: Blob; seconds: number }[] = [];
+  for (let start = 0; start < buffer.length; start += perPart) {
+    let end = Math.min(buffer.length, start + perPart);
+    if (buffer.length - end < tail) end = buffer.length; // fold a short tail into this part
+    if (end - start < RATE) break; // ignore a trailing sliver under one second
+    const samples = mono(start, end);
+    parts.push({ blob: opus ? await encodeOggOpus(samples) : wav(samples), seconds: (end - start) / RATE });
     if (end === buffer.length) break;
   }
   return parts;
 }
 
-/**
- * Converts one recorded part (WebM/Opus, MP4/AAC…) to 16 kHz mono WAV, the format every transcription
- * model on the gateway accepts. A 2-minute part is about 3.8 MB. Falls back to the original on failure.
- */
-export async function toWav(blob: Blob): Promise<Blob> {
-  if (/wav/.test(blob.type)) return blob;
+const OPUS_CONFIG = { codec: "opus", sampleRate: RATE, numberOfChannels: 1, bitrate: SPEECH_BITRATE } as const;
+
+async function canEncodeOpus() {
   try {
-    const parts = await splitAudioFile(new File([blob], "part", { type: blob.type }));
-    return parts.length === 1 ? parts[0].blob : blob;
+    return typeof AudioEncoder !== "undefined" && Boolean((await AudioEncoder.isConfigSupported(OPUS_CONFIG)).supported);
   } catch {
-    return blob;
+    return false;
   }
 }
 
-function wav(pcm: Int16Array, rate: number): Blob {
+/** Encodes mono 16 kHz samples as an Ogg Opus file with WebCodecs. */
+async function encodeOggOpus(samples: Float32Array): Promise<Blob> {
+  const packets: { data: Uint8Array; samples48k: number }[] = [];
+  let failure: unknown = null;
+  const encoder = new AudioEncoder({
+    output: (chunk) => {
+      const data = new Uint8Array(chunk.byteLength);
+      chunk.copyTo(data);
+      // Ogg granule positions count 48 kHz samples whatever the input rate.
+      packets.push({ data, samples48k: Math.round(((chunk.duration ?? 20_000) * 48_000) / 1_000_000) });
+    },
+    error: (e) => (failure = e),
+  });
+  encoder.configure(OPUS_CONFIG);
+  for (let offset = 0; offset < samples.length; offset += RATE) {
+    const frame = samples.subarray(offset, Math.min(samples.length, offset + RATE));
+    const data = new AudioData({ format: "f32-planar", sampleRate: RATE, numberOfChannels: 1, numberOfFrames: frame.length, timestamp: Math.round((offset / RATE) * 1_000_000), data: frame.slice() });
+    encoder.encode(data);
+    data.close();
+  }
+  await encoder.flush();
+  encoder.close();
+  if (failure) throw failure;
+  return oggOpus(packets);
+}
+
+const PRE_SKIP = 312;
+
+function oggOpus(packets: { data: Uint8Array; samples48k: number }[]): Blob {
+  const serial = (Math.random() * 0xffffffff) >>> 0;
+  const pages: Uint8Array[] = [];
+  let sequence = 0;
+  const page = (segments: Uint8Array[], granule: number, flags: number) => {
+    const lacing: number[] = [];
+    for (const s of segments) {
+      for (let n = s.length; n >= 255; n -= 255) lacing.push(255);
+      lacing.push(s.length % 255);
+    }
+    const bodyLength = segments.reduce((n, s) => n + s.length, 0);
+    const out = new Uint8Array(27 + lacing.length + bodyLength);
+    const view = new DataView(out.buffer);
+    out.set([0x4f, 0x67, 0x67, 0x53], 0); // "OggS"
+    out[5] = flags;
+    view.setUint32(6, granule >>> 0, true);
+    view.setUint32(10, Math.floor(granule / 2 ** 32), true);
+    view.setUint32(14, serial, true);
+    view.setUint32(18, sequence++, true);
+    out[26] = lacing.length;
+    out.set(lacing, 27);
+    let at = 27 + lacing.length;
+    for (const s of segments) {
+      out.set(s, at);
+      at += s.length;
+    }
+    view.setUint32(22, crc32(out), true);
+    pages.push(out);
+  };
+  const head = new Uint8Array(19);
+  const hv = new DataView(head.buffer);
+  head.set([...new TextEncoder().encode("OpusHead"), 1, 1]); // version 1, mono
+  hv.setUint16(10, PRE_SKIP, true);
+  hv.setUint32(12, RATE, true);
+  page([head], 0, 0x02);
+  const vendor = new TextEncoder().encode("MINUTA");
+  const tags = new Uint8Array(8 + 4 + vendor.length + 4);
+  tags.set(new TextEncoder().encode("OpusTags"));
+  new DataView(tags.buffer).setUint32(8, vendor.length, true);
+  tags.set(vendor, 12);
+  page([tags], 0, 0);
+  let granule = PRE_SKIP;
+  let batch: Uint8Array[] = [];
+  let laces = 0;
+  packets.forEach((p, i) => {
+    const need = Math.floor(p.data.length / 255) + 1;
+    if (laces + need > 255) {
+      page(batch, granule, 0);
+      batch = [];
+      laces = 0;
+    }
+    batch.push(p.data);
+    laces += need;
+    granule += p.samples48k;
+    if (i === packets.length - 1) page(batch, granule, 0x04);
+  });
+  return new Blob(pages as BlobPart[], { type: "audio/ogg" });
+}
+
+let CRC_TABLE: Uint32Array | null = null;
+function crc32(bytes: Uint8Array) {
+  if (!CRC_TABLE) {
+    CRC_TABLE = new Uint32Array(256);
+    for (let i = 0; i < 256; i++) {
+      let r = i << 24;
+      for (let j = 0; j < 8; j++) r = r & 0x80000000 ? (r << 1) ^ 0x04c11db7 : r << 1;
+      CRC_TABLE[i] = r >>> 0;
+    }
+  }
+  let crc = 0;
+  for (const b of bytes) crc = ((crc << 8) ^ CRC_TABLE[((crc >>> 24) ^ b) & 0xff]) >>> 0;
+  return crc;
+}
+
+function wav(samples: Float32Array, rate = RATE): Blob {
+  const pcm = new Int16Array(samples.length);
+  for (let i = 0; i < samples.length; i++) pcm[i] = samples[i] < 0 ? samples[i] * 0x8000 : samples[i] * 0x7fff;
   const header = new DataView(new ArrayBuffer(44));
   const write = (offset: number, s: string) => [...s].forEach((c, i) => header.setUint8(offset + i, c.charCodeAt(0)));
   write(0, "RIFF");

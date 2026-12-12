@@ -113,16 +113,18 @@ function NewMeeting() {
     split.reset();
     try {
       if (file.size > MAX_SPLIT_BYTES) throw new Error("Recordings must be 50 MB or smaller. For longer meetings, use Record call, or split the file.");
-      // Recordings are decoded in the browser and sent as 2-minute WAV parts: every transcription model
-      // accepts WAV, each request stays under the function size limit, and long meetings work too.
+      // Larger recordings are decoded in the browser and re-encoded into small parts, so each request
+      // stays under the AI Gateway's size limit and long meetings work too.
       let parts: { blob: Blob; seconds: number }[] | null = null;
-      try {
-        parts = await splitAudioFile(file);
-      } catch {
-        if (file.size > MAX_UPLOAD_BYTES) throw new Error("This browser couldn’t read that audio file. Try MP3, M4A or WAV, or paste the transcript.");
+      if (file.size > MAX_UPLOAD_BYTES) {
+        try {
+          parts = await splitAudioFile(file);
+        } catch {
+          throw new Error("This browser couldn’t read that audio file. Try MP3, M4A or WAV, or paste the transcript.");
+        }
       }
       if (!parts) {
-        // The browser couldn't decode it, but it's small enough to send as it is.
+        // Small enough to send as it is.
         const form = new FormData();
         form.append("audio", file);
         const res = await api<{ transcript: string; model: string; filename: string }>("/api/meetings/transcribe", { method: "POST", body: form });
@@ -130,7 +132,7 @@ function NewMeeting() {
         setAudio({ filename: res.filename, model: res.model });
       } else {
         if (!parts.length) throw new Error("This recording is too short to transcribe.");
-        parts.forEach((p, i) => void split.add(p.blob, p.seconds, `${file.name.replace(/\.[^.]+$/, "")}-part-${i + 1}.wav`));
+        parts.forEach((p, i) => void split.add(p.blob, p.seconds, `${file.name.replace(/\.[^.]+$/, "")}-part-${i + 1}.${p.blob.type === "audio/ogg" ? "ogg" : "wav"}`));
         await split.settle();
         const text = split.text();
         if (!text) throw new Error(split.failed() ? "The recording couldn’t be transcribed. Retry the parts above, or paste the transcript." : "No speech could be heard in this recording.");

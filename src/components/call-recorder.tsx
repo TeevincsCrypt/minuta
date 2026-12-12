@@ -3,7 +3,7 @@ import * as React from "react";
 import { AlertTriangle, Check, Headphones, Loader2, Mic, MonitorUp, RotateCcw, Square } from "lucide-react";
 import { Button } from "./ui";
 import { api, ApiError } from "@/lib/client";
-import { CallRecorder, canCaptureTabAudio, canRecord, formatClock, SEGMENT_SECONDS, toWav } from "@/lib/audio";
+import { CallRecorder, canCaptureTabAudio, canRecord, formatClock, SEGMENT_SECONDS } from "@/lib/audio";
 import { cn } from "@/lib/utils";
 
 // ---------------------------------------------------------------------------------------------
@@ -45,10 +45,8 @@ export function usePartTranscriber() {
       .map((x) => x.text)
       .join(" ")
       .slice(-600);
-    const blob = await toWav(part.blob);
-    const name = blob === part.blob ? part.name : part.name.replace(/\.[^.]+$/, "") + ".wav";
     const form = new FormData();
-    form.append("audio", new File([blob], name, { type: blob.type }));
+    form.append("audio", new File([part.blob], part.name, { type: part.blob.type }));
     form.append("part", "1");
     if (context) form.append("prompt", context);
     try {

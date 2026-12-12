@@ -24,7 +24,7 @@ export function transcriptionConfigured() {
 const BUDGET_MS = 50_000; // the whole request must finish inside the 60 s function limit
 const NO_SPEECH = "[no speech]";
 
-const GEMINI_MODELS = [process.env.MINUTA_GEMINI_MODEL, "gemini-flash-latest", "gemini-3-flash-preview", "gemini-2.5-flash", "gemini-2.5-flash-lite"].filter(Boolean) as string[];
+const GEMINI_MODELS = [process.env.MINUTA_GEMINI_MODEL, "gemini-3-flash-preview", "gemini-flash-latest", "gemini-2.5-flash", "gemini-2.5-flash-lite"].filter(Boolean) as string[];
 const OPENAI_AUDIO_MODELS = [process.env.MINUTA_AUDIO_MODEL, "gpt-audio-mini", "gpt-4o-mini-audio-preview", "gpt-audio", "gpt-4o-audio-preview"].filter(Boolean) as string[];
 const OPENAI_STT_MODELS = [process.env.MINUTA_TRANSCRIBE_MODEL, "gpt-4o-transcribe", "gpt-4o-mini-transcribe", "whisper-1"].filter(Boolean) as string[];
 
