@@ -35,7 +35,7 @@ function instructions(prompt?: string) {
   return [
     "Transcribe this meeting audio verbatim, in the language spoken.",
     "When you can tell different voices apart, start each change of speaker on a new line with a label such as \"Speaker 1:\", or the person's name if they are clearly introduced or addressed.",
-    "Do not summarise, translate, add notes or describe sounds. Output only the transcript text.",
+    "Do not summarise, translate, add timestamps or notes, or describe sounds. Output only the transcript text.",
     `If there is no intelligible speech, output exactly ${NO_SPEECH}`,
     prompt ? `For continuity, this is how the previous part of the same meeting ended (do not repeat it):\n"""${prompt}"""` : "",
   ]
@@ -51,7 +51,8 @@ function isModelMiss(error: unknown) {
 }
 
 function clean(text: string | undefined | null) {
-  const t = (text ?? "").trim();
+  // Drop timestamps the model sometimes adds anyway ("00:12", "[01:05]") at the start of lines.
+  const t = (text ?? "").replace(/^[ \t]*\[?\(?\d{1,2}:\d{2}(?::\d{2})?\)?\]?[ \t]*(?:[-–—][ \t]*)?/gm, "").trim();
   return t === NO_SPEECH || /^\[?no (intelligible )?speech\]?\.?$/i.test(t) ? "" : t;
 }
 

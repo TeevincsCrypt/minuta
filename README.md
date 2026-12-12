@@ -21,6 +21,7 @@ Built for **Netlify Unwrapped 2026 · Week 2: Work Tools**.
    - explore the Commitment Graph;
    - **Add a new meeting** → *Load sample follow-up* → *Save & analyse*. MINUTA links the new conversation to earlier promises: the landing page is marked done, the CRM deadline moves a second time, and the Northwind prototype gets a new date.
    - prepare a briefing for the next meeting.
+4. **Record a call**: *Add a new meeting* → *Record call*. Allow the microphone (in Chrome or Edge you can also share a Zoom/Meet/Teams tab's audio), confirm consent and talk. The transcript fills in every minute while you speak, with speaker labels; *End call*, then *Save & analyse*.
 
 **Test credentials.** None needed for the demo: each visitor gets an isolated sample workspace, and **Settings → Reset demo data** starts it fresh. To try accounts, click **Sign up** (any email and an 8+ character password) or use the test account given in the submission form. Signing up while exploring the demo keeps the demo in your new account.
 
@@ -31,7 +32,7 @@ Built for **Netlify Unwrapped 2026 · Week 2: Work Tools**.
 | Module | What's real |
 |---|---|
 | **Intelligence Dashboard** | Stats are SQL aggregates, never hardcoded. Follow-through score = fulfilled ÷ (fulfilled + overdue + abandoned). Deterministic pattern detection, plus an AI daily briefing stored in `ai_insights`. |
-| **Meeting Intelligence** | Paste a transcript or upload `.txt/.md/.vtt/.srt` (caption timestamps are stripped). Audio uploads are transcribed through AI Gateway; if no speech model is available, the app says so and never fakes a transcript. The AI returns structured output (zod-validated) that **you review and edit before anything is saved**. |
+| **Meeting Intelligence** | Paste a transcript, upload `.txt/.md/.vtt/.srt` (caption timestamps are stripped), upload a recording (up to 50 MB), or **record a call** in the browser: microphone plus, optionally, a meeting tab's audio. Audio is sent in 1-minute parts (calls are transcribed live while you talk; long files are re-encoded to Opus in the browser) and transcribed through AI Gateway with speaker labels. If no speech model is available, the app says so and never fakes a transcript. The AI returns structured output (zod-validated) that **you review and edit before anything is saved**. |
 | **Commitment Intelligence** | Each commitment keeps its original quote, a normalized statement, owner, deadline (and the words used to say it), source meeting, status, completion evidence, related commitments, tasks, and a cross-meeting timeline (`commitment_mentions`: follow-up, progress, deadline moved, blocked, fulfilled). Detected patterns: repeated promises, missed deadlines, unresolved responsibility, repeated discussions, recurring questions. All are labelled as observations. |
 | **Decision Engine** | Postgres full-text search (tsvector + ranking). Decisions can be revisited, superseded or reversed. |
 | **Action Engine** | Tasks with Not started / In progress / Completed / Blocked, plus derived Overdue. They are editable inline and can be created from a commitment. |
@@ -48,7 +49,8 @@ Built for **Netlify Unwrapped 2026 · Week 2: Work Tools**.
 - `src/lib/server/ai/memory.ts`: grounded Q&A with citations.
 - `src/lib/server/ai/insights.ts`: daily briefing.
 - `src/lib/server/ai/briefing.ts`: meeting briefing.
-- `src/lib/server/ai/transcribe.ts`: speech-to-text for audio uploads.
+- `src/lib/server/ai/transcribe.ts`: speech-to-text through AI Gateway (Gemini with inline audio, sent as JSON; OpenAI audio models as fallback).
+- `src/lib/audio.ts`, `src/components/call-recorder.tsx`: in-browser call recording, part splitting and Ogg Opus encoding.
 - `src/lib/server/ai/client.ts`: model fallback chain, JSON-schema output with zod validation and one repair turn, and honest `503 ai_unavailable` errors.
 
 **Netlify Database** (Postgres) holds every record. The schema lives in `netlify/database/migrations/0001_initial-schema/migration.sql`:
@@ -63,6 +65,7 @@ Built for **Netlify Unwrapped 2026 · Week 2: Work Tools**.
 - Accounts use email + password. Passwords are hashed with scrypt and a per-user salt; sign-up and login are rate-limited per email and IP (stored in the database, so limits hold across serverless instances). The session token is rotated on sign-up and login. The demo stays open to everyone as a guest session; creating your own workspace requires an account.
 - Every request resolves the session (only a sha256 of the token is stored) and verifies workspace membership. Every query is scoped by `workspace_id`, and ids from request bodies are checked against the workspace.
 - Every input is validated with zod. Transcripts are never written to logs.
+- Call recording needs a consent confirmation before it starts. Audio is never stored: each part goes to the transcription model and only the reviewed transcript is saved.
 - Deletion: a meeting (cascades to everything extracted from it), conversations, briefings, people, the whole workspace (type-to-confirm), or your account with every workspace you own (password-confirmed). Unused demo workspaces are purged after 30 days.
 - AI output is saved only after the user approves it. Insights are labelled as observations from recorded data, not verified facts.
 
