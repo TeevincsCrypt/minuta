@@ -25,6 +25,7 @@ const NAV = [
   { href: "#commitments", label: "Commitments" },
   { href: "#graph", label: "Graph" },
   { href: "#privacy", label: "Privacy" },
+  { href: "/whitepaper", label: "Whitepaper" },
 ];
 
 /** The landing page adapts its links to whether this browser is signed in to an account. */
@@ -228,7 +229,12 @@ export default async function Landing() {
         </div>
         <footer className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-3 px-5 py-7 text-xs text-ink-4 sm:flex-row">
           <Logo size={22} />
-          <span>Built for Netlify Unwrapped 2026 · Work Tools · Powered by Netlify AI Gateway & Netlify Database</span>
+          <span className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1">
+            <Link href="/whitepaper" className="font-semibold text-ink-2 hover:text-ink">
+              Whitepaper
+            </Link>
+            <span>Built for Netlify Unwrapped 2026 · Work Tools · Powered by Netlify AI Gateway & Netlify Database</span>
+          </span>
         </footer>
       </section>
     </div>
